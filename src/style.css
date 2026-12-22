@@ -70,9 +70,10 @@ main { position: relative; z-index: 1; pointer-events: none; }
 .hero-meta { position: absolute; left: var(--pad); top: 92px; display: flex; gap: clamp(20px, 3vw, 48px); text-transform: uppercase; font-size: 12px; font-weight: 700; line-height: 1.35; }
 .hero-text { max-width: 760px; padding-top: 70px; }
 .hero h1 { font: 800 clamp(64px, min(13.4vw, 22vh), 232px)/.8 var(--display); text-transform: uppercase; letter-spacing: -.015em; margin-bottom: 28px; }
-.hero h1 span { display: block; animation: rise 1s cubic-bezier(.2, .8, .2, 1) both; }
+.hero h1 span { display: block; white-space: nowrap; animation: rise 1s cubic-bezier(.2, .8, .2, 1) both; }
 .hero h1 span + span { animation-delay: .09s; }
-@keyframes rise { from { transform: translateY(.35em); opacity: 0; clip-path: inset(0 0 100% 0); } to { transform: none; opacity: 1; clip-path: inset(-10% 0 -10% 0); } }
+/* the reveal wipes upward only; the sides stay open so a long word is never cropped */
+@keyframes rise { from { transform: translateY(.35em); opacity: 0; clip-path: inset(0 -60vw 100% -10vw); } to { transform: none; opacity: 1; clip-path: inset(-10% -60vw -10% -10vw); } }
 .hero-line { font: italic clamp(24px, 2.6vw, 38px)/1.15 'Boska', Georgia, serif; color: #ffd9ae; margin-bottom: 14px; }
 .hero-intro { max-width: 44ch; margin-bottom: 26px; }
 .hero-acts { display: flex; flex-wrap: wrap; gap: 10px; }
