@@ -246,11 +246,13 @@ function stopDrive(to) {
 $('#t-drive').addEventListener('click', startDrive);
 $('#drive-exit').addEventListener('click', () => stopDrive());
 $('#drive-go').addEventListener('click', (e) => stopDrive(e.currentTarget.dataset.to));
-const DRIVE_KEYS = ['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'];
+const DRIVE_KEYS = ['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' ', 'shift'];
 addEventListener('keydown', (e) => {
   if (!engine || engine.mode !== 'drive' || dialog.open) return;
   const k = e.key.toLowerCase();
   if (DRIVE_KEYS.includes(k)) { engine.keys.add(k); e.preventDefault(); }
+  else if (k === 'c' && !e.repeat) engine.toggleView();
+  else if (k === 'h' && !e.repeat) { sound.horn(); engine.horn(); }
   else if (k === 'escape') stopDrive();
   else if (k === 'enter' && engine.near && !e.target.closest('button')) stopDrive(engine.near);
 });

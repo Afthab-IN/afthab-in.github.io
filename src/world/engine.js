@@ -8,7 +8,8 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { M, canvasTexture } from './kit.js';
-import { buildAirfield, tug, STANDS, RUNWAY_Z, ISLAND } from './airfield.js';
+import { buildAirfield, STANDS, RUNWAY_Z, ISLAND } from './airfield.js';
+import { createTug } from './tug.js';
 import { createFlightDeck } from './flightdeck.js';
 
 const TIMES = {
@@ -113,9 +114,10 @@ export function createEngine(canvas, { reduced = false, onArrive, onPick, onHove
   const field = buildAirfield();
   scene.add(field.root);
 
-  const player = tug();
-  player.position.set(-22, 0, 36);
-  scene.add(player);
+  const vehicle = createTug();
+  const player = vehicle.root;
+  vehicle.park(-22, 36, 0.15);
+  scene.add(player, vehicle.fx);
 
   const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
   composer.addPass(new RenderPass(scene, camera));
@@ -201,7 +203,17 @@ export function createEngine(canvas, { reduced = false, onArrive, onPick, onHove
 
   function goal() {
     if (mode === 'drive') {
-      want.t.copy(player.position).y = 3; want.d = W / H < 0.85 ? 175 : 112; want.az = 18; want.el = 36; want.fov = 24; want.ox = 0; want.oy = 0;
+      const tall = W / H < 0.85, fast = Math.min(1, Math.abs(car.speed) / 40);
+      if (view === 'high') {
+        want.t.copy(player.position).y = 3; want.d = tall ? 175 : 112; want.az = 18; want.el = 36; want.fov = 24;
+      } else {
+        // a chase camera that swings round behind the tug and looks a little ahead of it
+        const ahead = car.speed * 0.45;
+        want.t.set(player.position.x + Math.cos(car.heading) * ahead, 3.2, player.position.z - Math.sin(car.heading) * ahead);
+        want.d = (tall ? 92 : 64) + fast * 10; want.el = tall ? 30 : 23 - fast * 3;
+        want.az = car.heading / DEG - 90; want.fov = (tall ? 34 : 30) + fast * 6;
+      }
+      want.ox = 0; want.oy = tall ? 0.08 : 0;
       return;
     }
     if (mode === 'approach') {
@@ -227,8 +239,10 @@ export function createEngine(canvas, { reduced = false, onArrive, onPick, onHove
 
   function place(dt) {
     goal();
-    const k = reduced || snap ? 1 : 1 - Math.exp(-dt * (mode === 'approach' ? 9 : 3.6));
-    cur.t.lerp(want.t, k);
+    const k = reduced || snap ? 1 : 1 - Math.exp(-dt * (mode === 'approach' ? 9 : mode === 'drive' ? 4.2 : 3.6));
+    // turn the short way round, however many laps the tug has driven
+    cur.az = want.az + ((((cur.az - want.az + 180) % 360) + 360) % 360) - 180;
+    cur.t.lerp(want.t, mode === 'drive' && !snap && !reduced ? 1 - Math.exp(-dt * 9) : k);
     for (const p of ['d', 'az', 'el', 'fov', 'ox', 'oy']) cur[p] = lerp(cur[p], want[p], k);
     snap = false;
     const px = reduced || mode !== 'tour' ? 0 : mouse.x * 3.2, py = reduced || mode !== 'tour' ? 0 : mouse.y * 2;
@@ -238,29 +252,39 @@ export function createEngine(canvas, { reduced = false, onArrive, onPick, onHove
       cur.t.y + cur.d * Math.sin(el),
       cur.t.z + cur.d * Math.cos(el) * Math.cos(az));
     camera.lookAt(cur.t);
+    if (shake > 0.01 && !reduced) {
+      camera.position.x += (Math.random() - 0.5) * shake; camera.position.y += (Math.random() - 0.5) * shake;
+      shake *= Math.exp(-dt * 7);
+    }
     camera.fov = cur.fov;
     camera.setViewOffset(W, H, cur.ox * W, cur.oy * H, W, H);
   }
 
   /* ---- driving ---- */
   const keys = new Set(), stick = { x: 0, y: 0 };
-  const car = { speed: 0, heading: 0.15, near: null };
-  player.rotation.y = car.heading;
-  const hit = (x, z) => x < ISLAND.x0 + 5 || x > ISLAND.x1 - 5 || z < ISLAND.z0 + 5 || z > ISLAND.z1 - 4 ||
-    field.colliders.some(([cx, cz, hw, hd]) => Math.abs(x - cx) < hw + 2.6 && Math.abs(z - cz) < hd + 2.6);
+  const car = vehicle.car;
+  let view = 'chase', shake = 0;
+  // the tug's own footprint is tested, not just its middle, so it stops at a wall instead of half through it
+  const blocked = (x, z) => x < ISLAND.x0 + 2 || x > ISLAND.x1 - 2 || z < ISLAND.z0 + 2.5 || z > ISLAND.z1 - 1.5 ||
+    field.colliders.some(([cx, cz, hw, hd]) => Math.abs(x - cx) < hw + 0.6 && Math.abs(z - cz) < hd + 0.6);
+  const FOOT = [[4.1, 2.1], [4.1, -2.1], [-4.1, 2.1], [-4.1, -2.1], [0, 2.1], [0, -2.1], [4.1, 0], [-4.1, 0]];
+  const inside = (x, z, h) => FOOT.filter(([a, b]) => blocked(x + Math.cos(h) * a + Math.sin(h) * b, z - Math.sin(h) * a + Math.cos(h) * b)).length;
+  // once a turn has pushed a corner into something, moves that do not push further in are allowed
+  const hit = (x, z) => {
+    const n = inside(x, z, car.heading);
+    if (!n) return false;
+    const now = inside(player.position.x, player.position.z, car.heading);
+    return !now || n > now;
+  };
 
   function drive(dt) {
     const up = (keys.has('w') || keys.has('arrowup') ? 1 : 0) - (keys.has('s') || keys.has('arrowdown') ? 1 : 0) - stick.y;
     const turn = (keys.has('a') || keys.has('arrowleft') ? 1 : 0) - (keys.has('d') || keys.has('arrowright') ? 1 : 0) - stick.x;
-    car.speed += THREE.MathUtils.clamp(up, -1, 1) * 55 * dt;
-    car.speed *= Math.exp(-dt * (Math.abs(up) > 0.1 ? 1.1 : 3));
-    car.speed = THREE.MathUtils.clamp(car.speed, -14, 36);
-    car.heading += THREE.MathUtils.clamp(turn, -1, 1) * dt * 2.3 * THREE.MathUtils.clamp(car.speed / 12, -1, 1);
-    const nx = player.position.x + Math.cos(car.heading) * car.speed * dt;
-    const nz = player.position.z - Math.sin(car.heading) * car.speed * dt;
-    if (!hit(nx, nz)) player.position.set(nx, 0, nz);
-    else car.speed *= -0.35;
-    player.rotation.y = car.heading;
+    vehicle.drive({
+      up: THREE.MathUtils.clamp(up, -1, 1), turn: THREE.MathUtils.clamp(turn, -1, 1),
+      drift: keys.has(' '), boost: keys.has('shift'),
+    }, dt, hit);
+    if (car.impact > 3) shake = Math.min(1.2, shake + car.impact * 0.05);
     let near = null, best = 17;
     for (const [id, s] of Object.entries(STANDS)) {
       const d = Math.hypot(player.position.x - s.door[0], player.position.z - s.door[1]);
@@ -331,10 +355,11 @@ export function createEngine(canvas, { reduced = false, onArrive, onPick, onHove
     deckPass.enabled = sky.visible = flying;
     if (flying) deck.update(approach, dt, reduced);
     if (mode === 'drive') drive(dt);
+    vehicle.update(reduced ? 0 : dt, M.whiteLamp.emissiveIntensity / 2.2, mode === 'drive');
     place(dt);
     if (flying) sky.position.copy(camera.position);
     tilt.uniforms.time.value = elapsed % 10;
-    tilt.uniforms.amount.value = mode === 'approach' ? 0 : mode === 'drive' ? 0.5 : 1;
+    tilt.uniforms.amount.value = mode === 'approach' ? 0 : mode === 'drive' ? (view === 'chase' ? 0.3 : 0.5) : 1;
     tilt.uniforms.focus.value = 0.5 - cur.oy;
     // shadows move slowly, so half rate is enough
     if (count % 2 === 0) renderer.shadowMap.needsUpdate = true;
@@ -367,7 +392,9 @@ export function createEngine(canvas, { reduced = false, onArrive, onPick, onHove
       approach = k; roll = r;
     },
     fontsReady: () => deck.fontsReady(),
-    startDrive() { if (mode === 'approach') light(time); mode = 'drive'; car.speed = 0; car.near = null; },
+    startDrive() { if (mode === 'approach') light(time); mode = 'drive'; car.speed = 0; car.near = null; view = 'chase'; },
+    toggleView() { view = view === 'chase' ? 'high' : 'chase'; return view; },
+    horn() { shake = Math.max(shake, 0.05); },
     stopDrive() { mode = 'tour'; keys.clear(); stick.x = stick.y = 0; hover(null); onNear?.(null); },
     keys, stick,
     get near() { return car.near; },

@@ -4,6 +4,7 @@ import { M, Batch, rng, pine, palm, bush, person, wheel, glazing, canvasTexture,
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { buildAircraft } from './aircraft.ts';
 import { MINI_IDS, buildMini, plinth, PLINTH_TOP, compact } from './minis.js';
+import { createTug } from './tug.js';
 
 export const ISLAND = { x0: -128, x1: 128, z0: -78, z1: 92 };
 export const RUNWAY_Z = 72;
@@ -130,20 +131,6 @@ function island() {
 }
 
 /* ---------- vehicles ---------- */
-
-export function tug(color = M.orange) {
-  const b = new Batch();
-  b.box(M.dark, 7, 0.7, 3.8, 0, 0.55, 0);
-  b.box(color, 3.0, 1.3, 3.7, 1.9, 1.2, 0, 0, 0.4);
-  b.box(color, 3.6, 0.8, 3.7, -1.5, 1.2, 0, 0, 0.25);
-  b.box(M.glass, 2.1, 1.5, 3.3, -0.3, 1.9, 0, 0, 0.15);
-  b.box(color, 2.6, 0.35, 3.6, -0.3, 3.4, 0, 0, 0.12);
-  for (const z of [-1.5, 1.5]) for (const x of [-1.25, 0.65]) b.box(M.dark, 0.18, 1.6, 0.18, x, 1.9, z);
-  b.cyl(M.yellow, 0.3, 0.36, 0.45, 8, -0.3, 3.75, 0);
-  for (const z of [-1.2, 1.2]) { b.box(M.whiteLamp, 0.2, 0.4, 0.6, 3.45, 1.5, z); b.box(M.redLamp, 0.2, 0.35, 0.5, -3.35, 1.4, z); }
-  for (const x of [-2.2, 2.2]) for (const z of [-1.95, 1.95]) wheel(b, x, 0.75, z, 0.75, 0.55);
-  return b.build();
-}
 
 function cartTrain(x, z, ry) {
   const b = new Batch(), rand = rng(21), cases = [M.red, M.blue, M.teal, M.yellow, M.navy, M.orange];
@@ -592,9 +579,11 @@ export function buildAirfield() {
   root.add(yard.build(-98, 0, -17, 0.15));
   colliders.push([-93, -14, 9, 6]);
 
-  root.add(apron.build(), cartTrain(22, -4, -0.5), fuelTruck(-35, 3, 0.35), stairs(8, 8, Math.PI + 0.55), tug(M.yellow));
-  root.children[root.children.length - 1].position.set(-6, 0, 52);
-  root.children[root.children.length - 1].rotation.y = Math.PI + 0.3;
+  root.add(apron.build(), cartTrain(22, -4, -0.5), fuelTruck(-35, 3, 0.35), stairs(8, 8, Math.PI + 0.55));
+  // a second tug, parked
+  const parked = createTug({ paint: M.yellow, number: '02' });
+  parked.park(-6, 52, Math.PI + 0.3);
+  root.add(parked.root);
 
   // things the drivable tug bumps into: [x, z, halfWidth, halfDepth]
   colliders.push([-84, -42, 22, 17], [-8, -48, 31, 11], [-30, -30, 3, 14], [52, -46, 11, 11], [65, -35, 4, 3], [94, -14, 16, 12],

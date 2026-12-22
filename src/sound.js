@@ -45,6 +45,19 @@ export function createSound() {
       tone(659.25, ctx.currentTime, 0.9, 0.16);
       tone(523.25, ctx.currentTime + 0.28, 1.2, 0.16);
     },
+    // a short double toot
+    horn() {
+      if (!on) return;
+      for (const [at, len] of [[0, 0.16], [0.22, 0.3]]) {
+        const t0 = ctx.currentTime + at;
+        for (const f of [392, 494]) {
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = 'square'; o.frequency.value = f;
+          g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(0.05, t0 + 0.015); g.gain.setValueAtTime(0.05, t0 + len - 0.03); g.gain.linearRampToValueAtTime(0, t0 + len);
+          o.connect(g).connect(master); o.start(t0); o.stop(t0 + len + 0.02);
+        }
+      }
+    },
     motor(speed) {
       if (!on || !engineGain) return;
       engineGain.gain.setTargetAtTime(speed === null ? 0 : 0.07 + speed * 0.1, ctx.currentTime, 0.1);

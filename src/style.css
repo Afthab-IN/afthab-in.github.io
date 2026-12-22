@@ -69,7 +69,7 @@ main { position: relative; z-index: 1; pointer-events: none; }
 .hero::before { background: linear-gradient(90deg, rgba(20, 6, 28, .72) 0, rgba(20, 6, 28, .4) 34%, transparent 58%); -webkit-mask: none; mask: none; }
 .hero-meta { position: absolute; left: var(--pad); top: 92px; display: flex; gap: clamp(20px, 3vw, 48px); text-transform: uppercase; font-size: 12px; font-weight: 700; line-height: 1.35; }
 .hero-text { max-width: 760px; padding-top: 70px; }
-.hero h1 { font: 800 clamp(64px, min(13.4vw, 22vh), 232px)/.8 var(--display); text-transform: uppercase; letter-spacing: -.015em; margin-bottom: 28px; }
+.hero h1 { font: 800 clamp(64px, min(12vw, 20vh), 208px)/.8 var(--display); text-transform: uppercase; letter-spacing: -.015em; margin-bottom: 28px; }
 .hero h1 span { display: block; white-space: nowrap; animation: rise 1s cubic-bezier(.2, .8, .2, 1) both; }
 .hero h1 span + span { animation-delay: .09s; }
 /* the reveal wipes upward only; the sides stay open so a long word is never cropped */
@@ -256,7 +256,7 @@ dialog[open] { animation: rise-d .45s cubic-bezier(.2, .8, .2, 1); }
   .hero { min-height: 100vh; min-height: 100svh; padding-bottom: 22px; }
   .hero::before { background: linear-gradient(transparent 34%, rgba(20, 6, 28, .82) 60%, rgba(20, 6, 28, .92)); }
   .hero-text { padding-top: 0; }
-  .hero h1 { font-size: 24vw; margin-bottom: 14px; }
+  .hero h1 { font-size: 20.5vw; margin-bottom: 14px; }
   .hero-intro { font-size: 14.5px; margin-bottom: 16px; }
   .hero-note, .cue { display: none; }
   .sheet section { padding-top: 124px; }
