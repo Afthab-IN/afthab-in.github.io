@@ -1,0 +1,7 @@
+node_modules
+dist
+.vite
+.DS_Store
+# kept on this Mac only: test scripts with local paths, and art-direction pictures
+tools/
+reference/

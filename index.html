@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Syed Afthab · Turnaround</title>
+<meta name="description" content="Syed Afthab: aeronautical engineering, airport operations, IT, and the websites, 3D worlds and films built along the way. Chennai.">
+<meta name="theme-color" content="#121113">
+<meta property="og:title" content="Syed Afthab · Turnaround">
+<meta property="og:description" content="I research it, then I build it.">
+<meta property="og:image" content="og.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23121113'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23ffc23c' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/CabinetGrotesk-800.woff2" as="font" type="font/woff2" crossorigin>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Syed Afthab","alternateName":"Syed Afthab Hussain K A","address":{"@type":"PostalAddress","addressLocality":"Chennai","addressCountry":"IN"},"alumniOf":"Apollo Engineering College","jobTitle":"Member Technical Administrator","sameAs":["https://www.linkedin.com/in/syedafthabhussainka","https://github.com/Afthab-IN","https://www.youtube.com/@Afthab6e","https://wesortsites.com"]}</script>
+</head>
+<body>
+<a class="skip" href="#work">Skip to the work</a>
+
+<header class="top">
+  <a class="brand" href="#home">Syed Afthab</a>
+  <nav aria-label="Main">
+    <a href="#hangar">Story</a>
+    <a href="#work">Work</a>
+    <a href="#about">About</a>
+    <a href="#hello">Contact</a>
+  </nav>
+  <div class="tools">
+    <button id="t-time" aria-label="Change time of day">Dusk</button>
+    <button id="t-sound" aria-pressed="false">Sound off</button>
+    <button id="t-drive" class="hot">Drive the tug</button>
+  </div>
+</header>
+
+<canvas id="world" aria-hidden="true"></canvas>
+<div id="labels" aria-label="Projects in the workshop"></div>
+
+<main>
+  <section class="ch hero pass" id="home" data-shot="home" aria-labelledby="h-home">
+    <div class="hero-meta" aria-hidden="true"><p>Aeronautical engineer<br>by training</p><p>Builder of websites,<br>worlds and films</p><p>Chennai,<br>India</p></div>
+    <div class="hero-text">
+      <h1 id="h-home"><span>Syed</span><span>Afthab</span></h1>
+      <p class="hero-line"><!--line--></p>
+      <p class="hero-intro"><!--intro--></p>
+      <p class="hero-acts"><a class="act solid" href="#hangar">Take the walk-around</a><a class="act" href="#work">Quick view: the work</a></p>
+    </div>
+    <span class="cue" aria-hidden="true">Scroll</span>
+    <p class="hero-note">A turnaround is everything that happens between an aircraft arriving and leaving again. These are mine.</p>
+  </section>
+
+  <!--chapters-->
+
+  <div class="sheet" id="sheet">
+    <section class="s-featured" id="featured" aria-labelledby="h-feat">
+      <header class="s-head"><h2 id="h-feat">Selected<br>work</h2><p>Six I would show first. Every picture on this site is a real screenshot.</p></header>
+      <!--featured-->
+    </section>
+
+    <section class="s-index" id="work" aria-labelledby="h-work">
+      <header class="s-head"><h2 id="h-work">The whole<br>hangar</h2><p><!--count--> projects, including the unfinished and the private. Each says what it is: client work, personal, concept or venture, and whether it is live.</p></header>
+      <div class="controls">
+        <div class="filters" role="group" aria-label="Filter by category"><!--filters--></div>
+        <div class="search">
+          <label for="q">Search</label><input id="q" type="search" placeholder="three.js, client, travel" autocomplete="off">
+          <button id="view" aria-pressed="false">List view</button>
+        </div>
+      </div>
+      <p class="result" id="result" role="status"></p>
+      <ul class="tiles" id="tiles"><!--tiles--></ul>
+    </section>
+
+    <section class="s-ventures" id="ventures" aria-labelledby="h-vent">
+      <header class="s-head"><h2 id="h-vent">Ventures</h2><p>Things with a name, a public face and someone on the other side.</p></header>
+      <ul class="ventures"><!--ventures--></ul>
+    </section>
+
+    <section class="s-about" id="about" aria-labelledby="h-about">
+      <div class="about-top">
+        <figure class="portrait"><img src="me/me.jpg" alt="Portrait of Syed Afthab" width="800" height="800" loading="lazy"></figure>
+        <div>
+          <h2 id="h-about">I love to research and build new things.</h2>
+          <p>I studied how aircraft fly, worked where they depart, and now keep a team's technology running. The thread is the same each time: find out how the thing really works, then make it work better.</p>
+          <p>I am not a software engineer and do not pretend to be. I bring the idea, the research, the direction, the taste and the testing. AI is my crew: it writes most of the code, and I decide what is good enough to leave the ground.</p>
+        </div>
+      </div>
+      <h3>What I can do for you</h3>
+      <dl class="caps"><!--capabilities--></dl>
+      <h3>Career and education</h3>
+      <ol class="career"><!--career--></ol>
+      <p class="certs"><b>Aviation certifications:</b> <!--certs-->.</p>
+      <p class="certs"><b>Languages:</b> English, Hindi, Tamil, Kannada.</p>
+    </section>
+
+    <section class="s-places" id="places" aria-labelledby="h-places">
+      <header class="s-head"><h2 id="h-places">Twelve<br>countries</h2><p>Swipe or scroll sideways.</p></header>
+      <div class="strip" tabindex="0" aria-label="Photos from twelve countries"><!--places--></div>
+    </section>
+  </div>
+
+  <section class="landing pass" id="landing" aria-labelledby="h-contact">
+    <span id="hello" class="hello-anchor"></span>
+    <div class="stick pass">
+      <div class="hud" aria-hidden="true">
+        <svg id="frame" viewBox="0 0 1600 900" preserveAspectRatio="none">
+          <path d="M0 0H1600V900H0ZM150 40Q95 60 90 160L45 690Q40 760 140 752C420 728 560 772 800 772S1180 728 1460 752Q1560 760 1555 690L1510 160Q1505 60 1450 40Z" fill="#0c0a10" fill-rule="evenodd"/>
+          <path d="M45 690Q40 760 140 752C420 728 560 772 800 772S1180 728 1460 752Q1560 760 1555 690" fill="none" stroke="#c98a55" stroke-opacity=".55" stroke-width="3"/>
+          <g stroke="#ffb661" stroke-opacity=".8" fill="none" stroke-width="3"><circle cx="420" cy="830" r="20"/><circle cx="500" cy="830" r="20"/><circle cx="1100" cy="830" r="20"/><circle cx="1180" cy="830" r="20"/><path d="M590 815h60v30h-60zM950 815h60v30h-60zM690 830h220"/></g>
+        </svg>
+        <svg id="hud" viewBox="-400 -250 800 500">
+          <g class="hud-ink">
+            <path d="M-260 0H-70M70 0H260" />
+            <path d="M-90 60h40v10M90 60h-40v10M-70 120h30M70 120h-30" stroke-dasharray="6 5"/>
+            <g id="fpv"><circle r="11"/><path d="M-30 0h19M11 0h19M0-11v-12"/></g>
+            <path d="M-290-90h70v180h-70M290-90h-70v180h70"/>
+            <rect x="-300" y="-17" width="78" height="34"/><rect x="222" y="-17" width="78" height="34"/>
+            <path d="M-120-190h240M-90-190v10M-60-190v6M-30-190v10M0-190v6M30-190v10M60-190v6M90-190v10M0-175l-7 12h14z"/>
+          </g>
+          <g class="hud-text">
+            <text x="-261" y="7" id="hud-spd">140</text><text x="261" y="7" id="hud-alt">480</text>
+            <text x="-255" y="-102">SPEED</text><text x="255" y="-102">ALT FT</text>
+            <text x="0" y="-205">090</text><text x="0" y="190" id="hud-msg">RUNWAY 09</text>
+          </g>
+        </svg>
+      </div>
+      <div class="contact" id="contact">
+        <p class="ch-meta"><span>Runway 09</span><span>Chennai</span></p>
+        <h2 id="h-contact">Cleared to<br>say hello.</h2>
+        <p>A project, a website for your business, a role, or a good question about aircraft. Write to me.</p>
+        <p class="mail"><a href="mailto:<!--email-->"><!--email--></a><button id="copy" class="act">Copy</button></p>
+        <ul class="socials"><!--links--></ul>
+        <p class="foot"><a href="#home">Turn around and go again</a></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="drive-ui" id="drive-ui" hidden>
+  <p class="drive-help">Arrows or WASD to drive. Enter to step inside. Esc to leave.</p>
+  <button id="drive-go" class="act solid" hidden></button>
+  <button id="drive-exit" class="act">Leave the tug</button>
+  <div class="stick-pad" id="pad" aria-hidden="true"><i></i></div>
+</div>
+
+<dialog id="case" aria-labelledby="case-title">
+  <button class="close" data-close aria-label="Close">Close</button>
+  <div id="case-body"></div>
+</dialog>
+
+<noscript><style>#world,#labels,.hud,.tools{display:none}.ch{background:#3a2244}.landing{height:auto!important}.stick{position:static!important;height:auto!important;padding:90px var(--pad)}.contact{position:static!important;opacity:1!important;transform:none!important}</style></noscript>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
