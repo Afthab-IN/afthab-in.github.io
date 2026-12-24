@@ -25,11 +25,15 @@ function groundTexture() {
   return canvasTexture(W * S, D * S, (g, cw, ch) => {
     const X = (x) => (x - ISLAND.x0) * S, Z = (z) => (z - ISLAND.z0) * S;
     g.fillStyle = '#80607a'; g.fillRect(0, 0, cw, ch);
-    const rand = rng(11);
-    for (let i = 0; i < 26000; i++) {
-      g.fillStyle = rand() > 0.5 ? 'rgba(255,255,255,.035)' : 'rgba(30,0,30,.05)';
-      const s = 2 + rand() * 7; g.fillRect(rand() * cw, rand() * ch, s, s);
+    // speckle drawn once on a small tile and repeated, the same density as scattering it over the whole slab
+    const rand = rng(11), tile = document.createElement('canvas');
+    tile.width = tile.height = 384;
+    const tg = tile.getContext('2d');
+    for (let i = 0; i < Math.round(26000 * (384 * 384) / (cw * ch)); i++) {
+      tg.fillStyle = rand() > 0.5 ? 'rgba(255,255,255,.035)' : 'rgba(30,0,30,.05)';
+      const s = 2 + rand() * 7; tg.fillRect(rand() * 384, rand() * 384, s, s);
     }
+    g.fillStyle = g.createPattern(tile, 'repeat'); g.fillRect(0, 0, cw, ch);
     g.strokeStyle = 'rgba(40,10,40,.22)'; g.lineWidth = 2;
     for (let x = ISLAND.x0; x < ISLAND.x1; x += 16) { g.beginPath(); g.moveTo(X(x), 0); g.lineTo(X(x), ch); g.stroke(); }
     for (let z = ISLAND.z0; z < ISLAND.z1; z += 16) { g.beginPath(); g.moveTo(0, Z(z)); g.lineTo(cw, Z(z)); g.stroke(); }
@@ -166,24 +170,29 @@ function stairs(x, z, ry) {
 
 /* ---------- aircraft ---------- */
 
+// every airliner on the field shares one model: built and painted once, then cloned
+const planes = new Map();
 export function airliner(scale = 10, gear = true) {
-  const model = buildAircraft({ gearDown: gear });
-  // livery: an orange fin and wingtips
-  model.group.traverse((o) => {
-    const c = o.geometry?.getAttribute?.('color'), p = o.geometry?.getAttribute?.('position');
-    if (!c || !p) return;
+  if (!planes.has(gear)) {
+    const model = buildAircraft({ gearDown: gear });
+    // livery: an orange fin and wingtips
     const orange = new THREE.Color('#ff5a1f');
-    for (let i = 0; i < p.count; i++) {
-      const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
-      if ((x < -1.22 && y > 0.3 && Math.abs(z) < 0.09) || (Math.abs(z) > 1.5 && c.getX(i) > 0.3)) c.setXYZ(i, orange.r, orange.g, orange.b);
-    }
-  });
-  model.group.scale.setScalar(scale);
-  model.group.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    model.group.traverse((o) => {
+      const c = o.geometry?.getAttribute?.('color'), p = o.geometry?.getAttribute?.('position');
+      if (!c || !p) return;
+      for (let i = 0; i < p.count; i++) {
+        const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+        if ((x < -1.22 && y > 0.3 && Math.abs(z) < 0.09) || (Math.abs(z) > 1.5 && c.getX(i) > 0.3)) c.setXYZ(i, orange.r, orange.g, orange.b);
+      }
+    });
+    model.group.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    planes.set(gear, model.group);
+  }
+  const group = planes.get(gear).clone();
+  group.scale.setScalar(scale);
   const holder = new THREE.Group();
-  model.group.position.y = 0.294 * scale;
-  holder.add(model.group);
-  holder.userData.parts = model.parts;
+  group.position.y = 0.294 * scale;
+  holder.add(group);
   return holder;
 }
 
@@ -295,8 +304,17 @@ function terminal(updates) {
   b.box(M.cream, 4, 3.2, 4, -22, 3.2, 7); b.box(M.cream, 3.4, 3, 15, -22, 3.3, 16, 0, 0.3);
   glazing(b, -20.25, 4.2, 16, 13, 1.4, 8, 1, Math.PI / 2, 12);
   for (let z = 10; z <= 22; z += 2) b.box(M.trim, 3.55, 3.15, 0.18, -22, 3.22, z);
-  b.cyl(M.metal, 0.4, 0.4, 3.3, 8, -22, 0, 20); b.box(M.dark, 3, 0.6, 1.2, -22, 0, 20);
-  b.box(M.trim, 4.2, 3.8, 3, -22, 2.9, 25);
+  // the outer sleeve telescopes out toward the apron and back, carrying the cab and its wheels
+  const sleeve = new Batch();
+  sleeve.box(M.wall, 4.0, 3.5, 9, 0, 3.15, 0, 0, 0.3);
+  glazing(sleeve, 2.05, 4.2, 0, 7.6, 1.4, 5, 1, Math.PI / 2, 14);
+  sleeve.box(M.trim, 4.4, 3.9, 3, 0, 2.95, 5.6, 0, 0.3);
+  sleeve.box(M.dark, 3.6, 0.3, 0.4, 0, 3.4, 7.1);
+  sleeve.cyl(M.metal, 0.4, 0.4, 3.3, 8, 0, 0, 3.5); sleeve.box(M.dark, 3, 0.6, 1.2, 0, 0, 3.5);
+  wheel(sleeve, -1.2, 0.45, 3.5, 0.45, 0.4); wheel(sleeve, 1.2, 0.45, 3.5, 0.45, 0.4);
+  const bridge = sleeve.build(-22, 0, 21);
+  bridge.userData.live = true; g.add(bridge);
+  updates.push((t) => { const k = 0.5 - 0.5 * Math.cos((t / 26) * Math.PI * 2); bridge.position.z = 19 + k * 5; });
   // lamp posts and benches along the forecourt
   for (const x of [-30, -16, 16, 30]) { b.cyl(M.dark, 0.14, 0.2, 6, 6, x, 0, 17); b.box(M.dark, 1.6, 0.18, 0.4, x + 0.6, 6, 17, 0, 0.04); b.box(M.lamp, 0.7, 0.16, 0.36, x + 1.1, 5.86, 17, 0, 0.03); }
   for (const x of [-23, 23]) { b.box(M.wood, 3.2, 0.22, 1, x, 1.0, 17.4, 0, 0.05); b.box(M.wood, 3.2, 0.9, 0.18, x, 1.2, 17.9, 0, 0.04); for (const d of [-1.3, 1.3]) b.box(M.dark, 0.18, 1, 0.9, x + d, 0, 17.4); }
@@ -547,12 +565,15 @@ function bake(root) {
   }
 }
 
-export function buildAirfield() {
+// built in steps with a pause between each, so a slow phone keeps scrolling and painting while it works
+export async function buildAirfield(pause = async () => {}) {
   const root = new THREE.Group(), updates = [], pickables = [], colliders = [];
-  root.add(island(), clouds(updates));
+  const isl = island(); root.add(isl, clouds(updates));
+  await pause();
   const at = (obj, s) => { obj.position.set(s.x, 0, s.z); root.add(obj); };
-  at(hangar(), STANDS.hangar); at(terminal(updates), STANDS.gate); at(tower(updates), STANDS.tower);
-  at(ops(updates), STANDS.ops); at(workshop(updates, pickables), STANDS.workshop); at(elsewhere(updates), STANDS.elsewhere);
+  at(hangar(), STANDS.hangar); await pause(); at(terminal(updates), STANDS.gate); at(tower(updates), STANDS.tower);
+  at(ops(updates), STANDS.ops); await pause(); at(workshop(updates, pickables), STANDS.workshop); at(elsewhere(updates), STANDS.elsewhere);
+  await pause();
 
   // the apron: the aircraft being turned around
   const hero = airliner(11.5);
@@ -590,16 +611,47 @@ export function buildAirfield() {
     [-88, 28, 14, 13], [-59, 23, 11, 9], [-76, 42, 2, 2], [-52, 39, 2, 2], [-12, 2, 5, 16], [-35, 3, 6, 3], [18, -6, 8, 3], [-6, 52, 3, 3]);
   MINI_IDS.forEach((_, i) => colliders.push([STANDS.workshop.x - 23 + (i % 4) * 15.4, STANDS.workshop.z - 15 + Math.floor(i / 4) * 15, 5, 5]));
 
+  await pause();
   bake(root);
 
-  // a second aircraft, forever departing from runway 09
+  // a second aircraft working runway 09: it lands, rolls out, turns at the far end, backtracks along the runway,
+  // turns again, lines up and takes off. One loop of the airfield's day, about a minute long.
   const flyer = airliner(5.4);
   root.add(flyer);
+  flyer.userData.obs = { x: 0, z: 0, r: 0 };
+  const R = RUNWAY_Z, ease = (u) => 1 - (1 - u) * (1 - u), sm = (u) => u * u * (3 - 2 * u);
+  const clamp01 = (u) => Math.min(1, Math.max(0, u));
+  function pose(t) {
+    // [x, y, z, heading, nose up, thrust 0..1, scale]
+    if (t < 12) { // the approach and flare
+      const u = t / 12, x = -420 + 350 * u, flare = clamp01((t - 10) / 2);
+      return [x, Math.max(0, (-70 - x) * 0.09) * (1 - flare * 0.4), R, 0, 0.05 + flare * 0.06, 0.35, Math.min(1, t / 1.5)];
+    }
+    if (t < 20) { // the roll out, easing over to the right for the turn
+      const u = (t - 12) / 8;
+      return [-70 + 140 * ease(u), 0, R + 4 * sm(u), 0, Math.max(0, 0.11 - u * 0.4), u < 0.35 ? 0.7 : 0.15, 1];
+    }
+    if (t < 25) { // a tight turn at the far end
+      const a = sm((t - 20) / 5) * Math.PI;
+      return [70 + 4 * Math.sin(a), 0, R + 4 - 4 * (1 - Math.cos(a)), a, 0, 0.2, 1];
+    }
+    if (t < 43) { // backtracking along the runway
+      const u = (t - 25) / 18;
+      return [70 - 170 * sm(u), 0, R - 4 - 4 * sm(u), Math.PI, 0, 0.15, 1];
+    }
+    if (t < 48) { // turning onto the centreline
+      const a = sm((t - 43) / 5) * Math.PI;
+      return [-100 - 4 * Math.sin(a), 0, R - 8 + 4 * (1 - Math.cos(a)), Math.PI + a, 0, 0.2, 1];
+    }
+    if (t < 51) return [-100, 0, R - 4 + 4 * sm((t - 48) / 3), 0, 0, 0.2 + (t - 48) * 0.25, 1]; // lined up, spooling
+    const k = t - 51, air = Math.max(0, k - 8); // the take off roll and climb
+    return [-100 + 1.6 * k * k, air * air * 2.2, R, 0, Math.min(0.22, air * 0.1), k < 9 ? 1 : 0.6, Math.max(0.001, Math.min(1, (13 - k) / 1.5))];
+  }
   updates.push((t) => {
-    const p = ((t + 4) % 22) / 22, run = Math.min(p / 0.42, 1), air = Math.max(0, p - 0.32);
-    flyer.position.set(-112 + 190 * run * run + Math.max(0, p - 0.42) * 905, air * air * 420, RUNWAY_Z);
-    flyer.rotation.z = Math.min(0.24, air * 1.2);
-    flyer.scale.setScalar(Math.max(0.001, Math.min(1, p / 0.05, (0.86 - p) / 0.1)));
+    const [x, y, z, h, up, thrust, sc] = pose((t + 40) % 64);
+    flyer.position.set(x, y, z); flyer.rotation.set(0, h, up, 'YXZ'); flyer.scale.setScalar(sc);
+    flyer.userData.thrust = thrust;
+    Object.assign(flyer.userData.obs, { x, z, r: y < 2 && sc > 0.5 ? 11 : 0 });
   });
 
   return { root, updates, pickables, colliders, flyer };

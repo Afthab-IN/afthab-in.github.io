@@ -1,5 +1,11 @@
 // Every word on the site lives here. Facts only: if it cannot be checked, it is not in.
 
+// the public address of the site. Change this one line when a domain of my own is set up:
+// the build then writes the CNAME file, share links, sitemap and canonical tags to match.
+export const SITE = 'https://afthab-in.github.io';
+// privacy friendly visitor counts (GoatCounter). Empty means nothing loads; put the account code here to turn it on.
+export const ANALYTICS = '';
+
 export const me = {
   name: 'Syed Afthab',
   full: 'Syed Afthab Hussain K A',
@@ -152,6 +158,41 @@ const rows = [
   ['story', 'Summary films', 'film', 'Personal', 'Completed', 'Painted, paper cut-out and kinetic type takes on well known books.', 'Animation, sound', '', '', 'video-alch'],
 ];
 
+// the strongest work, shown up front; everything else is folded into "More experiments" at the end
+export const MAIN = ['chennai-live', 'marina-live', 'burj', 'aurora', 'oasis', 'verdance', 'throttle',
+  'scale', 'deep', 'deeptime', 'freefall', 'solar',
+  'virasat', 'magic', 'jathusana', 'wss', 'peda',
+  'grandtour', 'cockpit', 'range', 'lorebrook', 'steeper'];
+
+// extra real captures shown in a project's panel: [file under shots/, layout]. 'wide' is the desktop
+// site scrolled part way down, 'phone' is the same live site at phone size.
+export const GALLERY = {
+  'aurora': [['more/aurora-3', 'phone']],
+  'burj': [['more/burj-3', 'phone']],
+  'chennai-live': [['more/chennai-live-3', 'phone']],
+  'deep': [['more/deep-3', 'phone']],
+  'deeptime': [['more/deeptime-2', 'wide']],
+  'freefall': [['more/freefall-2', 'wide'], ['more/freefall-3', 'phone']],
+  'grand-tour': [['more/grand-tour-2', 'wide'], ['more/grand-tour-3', 'phone']],
+  'jathusana': [['more/jathusana-3', 'phone']],
+  'magic-moments': [['more/magic-moments-2', 'wide'], ['more/magic-moments-3', 'phone']],
+  'marina-live': [['more/marina-live-3', 'phone']],
+  'nomadya': [['more/nomadya-2', 'wide'], ['more/nomadya-3', 'phone']],
+  'oasis': [['more/oasis-3', 'phone']],
+  'peda-lab': [['more/peda-lab-2', 'wide'], ['more/peda-lab-3', 'phone']],
+  'scale': [['more/scale-2', 'wide'], ['more/scale-3', 'phone']],
+  'solar': [['more/solar-3', 'phone']],
+  'tarah': [['more/tarah-2', 'wide']],
+  'trail': [['more/trail-3', 'phone']],
+  'virasat': [['more/virasat-2', 'wide'], ['more/virasat-3', 'phone']],
+  'wesortsites': [['more/wesortsites-2', 'wide'], ['more/wesortsites-3', 'phone']],
+  'verdance': [['verdance-2', 'wide'], ['verdance-3', 'wide']],
+  'video-ikigai': [['video-frankl', 'wide', "Man's Search for Meaning"], ['video-money', 'wide', 'The Psychology of Money'], ['video-rich', 'wide', 'Rich Dad Poor Dad']],
+};
+
+// projects with a short real recording for the tiles (public/clips/<shot>.mp4), filled in by tools/clips.cjs
+export const CLIPS = ['aurora', 'deep', 'deeptime', 'freefall', 'grand-tour', 'jathusana', 'magic-moments', 'nomadya', 'oasis', 'peda-lab', 'scale', 'solar', 'tarah', 'wesortsites'];
+
 export const projects = rows.map(([id, name, cat, kind, status, line, tech, url, repo, shot]) => ({
   id, name, cat, kind, status, line, tech, url, repo, shot,
 }));
@@ -224,3 +265,61 @@ export const ventures = [
   ['Lorebrook', 'Book summaries as short films, on YouTube, Instagram and Facebook.', 'https://www.youtube.com/@lorebrook', 'New'],
   ['Peda Lab', 'Makkan peda, the Arcot sweet, started with a friend.', 'https://makkan-peda.vercel.app', 'Side venture'],
 ];
+
+// words from clients, exactly as they gave them, with their permission. Empty until they do: nothing is shown for a project without one.
+// shape: 'virasat': { text: '...', who: 'Sami Meer, Virasat Carpets' }
+export const QUOTES = {};
+
+// how each was made: the hardest problem, who did what, what is next. Drafted from my own build notes; checked by me before it goes live.
+export const NOTES = {
+  'chennai-live': {
+    hard: 'The OpenStreetMap boundary for the metro area follows an old coastline and cut Marina Beach to 37%. The fix takes land from the boundary inland and from the mapped coastline on the sea side.',
+    split: 'AI tools wrote the pipeline and modelled the landmarks. I set the rules: real names as plain lit letters with no logos, building sites shown as they stand today, and roads built drive-ready.',
+    next: 'Flights already follow the airport timetable. Next come trains and boats on real timetables, then ways to explore it yourself: drive, cycle, fly, walk and climb the lighthouse.',
+  },
+  'marina-live': {
+    hard: 'Chennai Central\'s heritage building is not in OpenStreetMap at all, so its 190 by 28 metre footprint is illustrated. Every building records where its height came from, and a Sources toggle shows that.',
+    split: 'It was built from my brief, in the style of an existing city model I pointed to. AI tools wrote the data pipeline and the 14 landmark models. I chose to publish on GitHub Pages straight away.',
+    next: 'It has not been tested on a real phone GPU yet. An 1844 lighthouse column by the High Court is mapped but not modelled.',
+  },
+  burj: {
+    hard: 'An 828 metre tower forces the camera to tilt up, and the lake drops out of frame. A visibility search inside the page found the one balcony view that holds both the lake and the tower.',
+    split: 'I asked for the Burj Khalifa and picked the scope: the tower with Downtown, a day to night slider, a scene that reacts to clicks, and a public release. AI tools wrote the code and the fountain music.',
+    next: 'The sound has not been checked by ear yet.',
+  },
+  aurora: {
+    hard: 'Drawing the aurora cost about 18 ms per frame at full resolution. A small noise texture and a half resolution aurora pass brought it to a steady 60 fps at 1440 by 900.',
+    split: 'After the oasis I asked for something different. I chose an Arctic aurora night over the suggested coral reef and asked for a world that reacts to you. The visual design was left to AI tools.',
+    next: 'The sound has only been tested in a headless browser, not by ear.',
+  },
+  oasis: {
+    hard: 'The water caustics formula blew up to huge values, and the bloom turned the whole frame white. Clamping the value before raising it to a power fixed it.',
+    split: 'I saw an AI-made dunes scene on Threads and asked whether a browser could run one. I set the scope, orbit plus drone shots for Mac browsers, and asked for a polish pass. AI tools wrote it.',
+    next: 'The sunset still reads quite orange, and the frame rate after the last palm detail pass has not been cleanly re-measured.',
+  },
+  virasat: {
+    hard: 'On my phone the pinned scroll felt stuck. Phones and touch tablets now get a compact mode: the rug pile becomes a swipe deck with Back and Next buttons, and client homes become a swipe carousel.',
+    split: 'AI tools wrote the code, including the shader that rolls a real rug photo into a spiral. I picked the direction, called The Weave, put the collection first and asked for 3D scroll animation.',
+    next: 'Three rug names are readings of uncaptioned photos and still need Sami\'s confirmation. No prices are shown, because he answers those by message.',
+  },
+  verdance: {
+    hard: 'A test written for the wading sound found no ground anywhere between 3 metres below sea level and the shore: a hidden 3 metre step around every coastline. One formula fix smoothed the sea floor.',
+    split: 'I asked for real 3D games, then for trees you cannot walk through. AI tools wrote about 4,600 lines of GDScript in Godot, since Unreal would not fit on my laptop, and tested it with a playtest bot.',
+    next: 'Apart from the player character, all the art is generated in code, and terrain chunks are still built on the main thread.',
+  },
+  lorebrook: {
+    hard: 'GitHub\'s free scheduler fired hours late, so videos missed their slot. A small job on my Mac now starts the runner only when an approved video is due, and the GitHub schedule stays as a backup.',
+    split: 'I rated every video in the library as post, fix or skip. My note that the characters looked broken led AI tools to redo the 48 Laws videos with chess pieces. Nothing posts without my approval.',
+    next: 'Two older long videos have not had their animation redone yet, and the midday Shorts slot stays empty until a backlog is made for it.',
+  },
+  grandtour: {
+    hard: 'The first budget assumed one euro was 90 rupees; the real rate was about 109, which alone understated the rupee total by about 20%. All 34 days were re-costed against checked prices.',
+    split: 'AI tools wrote the map and ran a web check of prices, routes and city photos. That check overruled the first optimistic numbers, so the app shows realistic costs and keeps the old figure as a best case.',
+    next: 'Prices were checked against current fares as a stand-in for the travel season, so they are estimates, not quotes.',
+  },
+  peda: {
+    hard: 'The allergen line goes on cards handed to strangers, so every ingredient had to be confirmed. Cashew was first left out, then confirmed from our own poster, and the line now names each tree nut.',
+    split: 'AI tools built the site and a print kit of tent card, stickers and flyers from one config. We chose to keep order cut-offs and payment details off the site and handle them in chat.',
+    next: 'There are no product photos yet and no bulk price on the site. The QR code points to the site, so prices can change without reprinting.',
+  },
+};

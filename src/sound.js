@@ -1,6 +1,7 @@
 // All sound is synthesised. Nothing plays until the visitor asks for it.
 export function createSound() {
   let ctx = null, master = null, engineGain = null, engineOsc = null, on = false;
+  let jetGain = null, rainGain = null, noiseBuf = null, radioAt = 0, beepAt = 0;
 
   function init() {
     ctx = new AudioContext();
@@ -16,6 +17,21 @@ export function createSound() {
     lfo.frequency.value = 0.07; depth.gain.value = 190; lfo.connect(depth).connect(filter.frequency);
     const g = ctx.createGain(); g.gain.value = 0.35;
     noise.connect(filter).connect(g).connect(master); noise.start(); lfo.start();
+
+    noiseBuf = buf;
+    // a jet spooling up on the runway: a whine and a roar, both from the same noise
+    const roar = ctx.createBufferSource(); roar.buffer = buf; roar.loop = true; roar.playbackRate.value = 1.7;
+    const band = ctx.createBiquadFilter(); band.type = 'bandpass'; band.frequency.value = 900; band.Q.value = 0.6;
+    const whine = ctx.createOscillator(); whine.type = 'triangle'; whine.frequency.value = 2400;
+    const whineGain = ctx.createGain(); whineGain.gain.value = 0.05;
+    jetGain = ctx.createGain(); jetGain.gain.value = 0;
+    roar.connect(band).connect(jetGain); whine.connect(whineGain).connect(jetGain); jetGain.connect(master);
+    roar.start(); whine.start();
+    // rain on the apron
+    const hiss = ctx.createBufferSource(); hiss.buffer = buf; hiss.loop = true; hiss.playbackRate.value = 3.1;
+    const high = ctx.createBiquadFilter(); high.type = 'highpass'; high.frequency.value = 1800;
+    rainGain = ctx.createGain(); rainGain.gain.value = 0;
+    hiss.connect(high).connect(rainGain).connect(master); hiss.start();
 
     engineOsc = ctx.createOscillator(); engineOsc.type = 'sawtooth'; engineOsc.frequency.value = 45;
     const soft = ctx.createBiquadFilter(); soft.type = 'lowpass'; soft.frequency.value = 260;
@@ -57,6 +73,35 @@ export function createSound() {
           o.connect(g).connect(master); o.start(t0); o.stop(t0 + len + 0.02);
         }
       }
+    },
+    // the aircraft on runway 09, 0 idle to 1 full power; and the weather
+    ambience({ thrust = 0, rain = false } = {}) {
+      if (!on || !jetGain) return;
+      jetGain.gain.setTargetAtTime(Math.max(0, thrust - 0.15) * 0.5, ctx.currentTime, 0.4);
+      rainGain.gain.setTargetAtTime(rain ? 0.32 : 0, ctx.currentTime, 0.8);
+      // now and then the tower on the radio: a squelch and a burst of muffled talk, no words
+      if (ctx.currentTime > radioAt) {
+        if (radioAt) this.radio();
+        radioAt = ctx.currentTime + 22 + Math.random() * 30;
+      }
+    },
+    radio() {
+      if (!on) return;
+      const t0 = ctx.currentTime, len = 1.1 + Math.random() * 0.9;
+      const src = ctx.createBufferSource(); src.buffer = noiseBuf; src.playbackRate.value = 2.4;
+      const band = ctx.createBiquadFilter(); band.type = 'bandpass'; band.frequency.value = 1300; band.Q.value = 3;
+      const g = ctx.createGain(); g.gain.value = 0;
+      // syllables: the level jumps about like speech through a cheap speaker
+      for (let k = 0; k < len; k += 0.09) g.gain.setValueAtTime(Math.random() < 0.25 ? 0.01 : 0.05 + Math.random() * 0.07, t0 + 0.08 + k);
+      g.gain.setValueAtTime(0, t0 + 0.08 + len);
+      src.connect(band).connect(g).connect(master); src.start(t0); src.stop(t0 + len + 0.2);
+      for (const at of [0, len + 0.08]) tone(1800, t0 + at, 0.06, 0.04);
+    },
+    // the reversing warning on the tug
+    reversing(back) {
+      if (!on || !back || ctx.currentTime < beepAt) return;
+      beepAt = ctx.currentTime + 0.55;
+      tone(1050, ctx.currentTime, 0.22, 0.06);
     },
     motor(speed) {
       if (!on || !engineGain) return;

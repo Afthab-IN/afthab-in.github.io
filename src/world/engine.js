@@ -10,6 +10,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { M, canvasTexture } from './kit.js';
 import { buildAirfield, STANDS, RUNWAY_Z, ISLAND } from './airfield.js';
 import { createTug } from './tug.js';
+import { addLife } from './life.js';
 import { createFlightDeck } from './flightdeck.js';
 
 const TIMES = {
@@ -47,13 +48,13 @@ const TiltShift = {
 
 // camera shots: what to look at, from how far, at what angle (degrees)
 const SHOTS = {
-  home: { t: [0, 0, 8], d: 650, az: 37, el: 33 },
-  hangar: { t: [-84, 6, -34], d: 165, az: 24, el: 27 },
-  gate: { t: [-14, 7, -26], d: 180, az: -20, el: 29 },
-  tower: { t: [55, 17, -40], d: 172, az: 18, el: 19 },
-  ops: { t: [94, 9, -12], d: 160, az: -30, el: 27 },
-  workshop: { t: [56, 2, 30], d: 196, az: 3, el: 50 },
-  elsewhere: { t: [-72, 7, 30], d: 172, az: 22, el: 29 },
+  home: { t: [0, 0, 8], d: 505, az: 37, el: 31 },
+  hangar: { t: [-84, 6, -34], d: 140, az: 24, el: 26 },
+  gate: { t: [-14, 7, -26], d: 152, az: -20, el: 28 },
+  tower: { t: [55, 17, -40], d: 146, az: 18, el: 18 },
+  ops: { t: [94, 9, -12], d: 136, az: -30, el: 26 },
+  workshop: { t: [56, 2, 30], d: 168, az: 3, el: 48 },
+  elsewhere: { t: [-72, 7, 30], d: 146, az: 22, el: 28 },
 };
 export const ORDER = Object.keys(SHOTS);
 // development only: lets the screenshot scripts frame things up close
@@ -63,11 +64,15 @@ const smooth = (t) => t * t * (3 - 2 * t);
 const lerp = THREE.MathUtils.lerp;
 const DEG = Math.PI / 180;
 
-export function createEngine(canvas, { reduced = false, onArrive, onPick, onHover, onNear, onFrame } = {}) {
+export async function createEngine(canvas, { reduced = false, onArrive, onPick, onHover, onNear, onFrame } = {}) {
+  // declared first: the sky picture can finish loading while the field is still being built
+  let W = 1, H = 1, dirty = true, snap = false;
   const coarse = matchMedia('(pointer: coarse)').matches;
   const lite = coarse || innerWidth < 760 || (navigator.hardwareConcurrency || 8) <= 4;
+  // weak phones: little memory or few cores. Fewer pixels, softer shadows, less rain, no screen-space extras
+  const low = lite && ((navigator.deviceMemory || 8) <= 4 || (navigator.hardwareConcurrency || 8) <= 4);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, lite ? 1.6 : 1.5));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, low ? 1.2 : lite ? 1.6 : 1.5));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -82,7 +87,8 @@ export function createEngine(canvas, { reduced = false, onArrive, onPick, onHove
   const hemi = new THREE.HemisphereLight();
   const sun = new THREE.DirectionalLight();
   sun.castShadow = true;
-  sun.shadow.mapSize.set(lite ? 2048 : 4096, lite ? 2048 : 4096);
+  const sm = low ? 1024 : lite ? 2048 : 4096;
+  sun.shadow.mapSize.set(sm, sm);
   Object.assign(sun.shadow.camera, { left: -175, right: 175, top: 150, bottom: -150, near: 10, far: 520 });
   sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.35; sun.shadow.radius = 3;
   const rim = new THREE.DirectionalLight();
@@ -111,12 +117,15 @@ export function createEngine(canvas, { reduced = false, onArrive, onPick, onHove
   sky.renderOrder = -10; sky.frustumCulled = false; sky.visible = false;
   scene.add(sky);
 
-  const field = buildAirfield();
+  // a short pause between building steps lets the page paint and scroll in between
+  const pause = () => globalThis.scheduler?.yield ? scheduler.yield() : new Promise((r) => setTimeout(r, 0));
+  const field = await buildAirfield(pause);
   scene.add(field.root);
 
+  const life = addLife(field.root);
   const vehicle = createTug();
   const player = vehicle.root;
-  vehicle.park(-22, 36, 0.15);
+  vehicle.park(-24, 27, 0.15);
   scene.add(player, vehicle.fx);
 
   const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
@@ -135,6 +144,7 @@ export function createEngine(canvas, { reduced = false, onArrive, onPick, onHove
   deckPass.clear = false; deckPass.clearDepth = true; deckPass.enabled = false;
   composer.addPass(deckPass);
   const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.4, 0.45, 1.0);
+  bloom.enabled = !low;
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
   const tilt = new ShaderPass(TiltShift);
@@ -161,12 +171,38 @@ export function createEngine(canvas, { reduced = false, onArrive, onPick, onHove
     for (const [m, base] of lit) m.emissiveIntensity = base * p.glow;
     bloom.strength = p.bloom;
     renderer.toneMappingExposure = p.exp;
+    const wet = name !== 'final' && weather !== 'clear';
+    if (wet) { sun.intensity *= weather === 'rain' ? 0.5 : 0.62; hemi.intensity *= 1.08; }
+    scene.fog = wet ? new THREE.FogExp2(new THREE.Color(p.sky[Math.floor(p.sky.length / 2)]).lerp(new THREE.Color('#9a93a8'), 0.4), weather === 'fog' ? 0.0016 : 0.0007) : null;
     renderer.shadowMap.needsUpdate = true;
     dirty = true;
   }
 
+  /* ---- weather: Chennai's own, read once on load ---- */
+  // rain is a few thousand short streaks falling in the vertex shader, so it costs one draw call and no work per frame
+  const N = low ? 800 : lite ? 1400 : 2600, drop = new Float32Array(N * 6), tip = new Float32Array(N * 2);
+  for (let i = 0; i < N; i++) {
+    const x = ISLAND.x0 - 20 + Math.random() * (ISLAND.x1 - ISLAND.x0 + 40), y = Math.random() * 140, z = ISLAND.z0 - 20 + Math.random() * (ISLAND.z1 - ISLAND.z0 + 40);
+    drop.set([x, y, z, x, y, z], i * 6); tip[i * 2 + 1] = 1;
+  }
+  const rainGeo = new THREE.BufferGeometry();
+  rainGeo.setAttribute('position', new THREE.BufferAttribute(drop, 3)); rainGeo.setAttribute('tip', new THREE.BufferAttribute(tip, 1));
+  const rain = new THREE.LineSegments(rainGeo, new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, uniforms: { t: { value: 0 }, tint: { value: new THREE.Color('#dfe6ff') } },
+    vertexShader: 'attribute float tip; uniform float t; varying float vA; void main(){ vec3 p = position; p.y = mod(p.y - t * 95.0, 140.0) + tip * 3.2; p.x += tip * 0.5; vA = tip; gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0); }',
+    fragmentShader: 'uniform vec3 tint; varying float vA; void main(){ gl_FragColor = vec4(tint, 0.42 * vA + 0.08); }',
+  }));
+  rain.frustumCulled = false; rain.visible = false;
+  scene.add(rain);
+  let weather = 'clear';
+  function setWeather(w) {
+    weather = w;
+    rain.visible = w === 'rain';
+    light(mode === 'approach' ? 'final' : time);
+  }
+
   /* ---- size ---- */
-  let W = 1, H = 1, dirty = true, snap = false;
+  
   function resize() {
     W = innerWidth; H = innerHeight;
     renderer.setSize(W, H, false);
@@ -193,11 +229,12 @@ export function createEngine(canvas, { reduced = false, onArrive, onPick, onHove
     if (a < 0.85) {
       const n = Math.min(1, (0.85 - a) / 0.39); // 0 = nearly square, 1 = phone
       // look down the length of the field so it fills a tall frame
-      if (name === 'home') return { ...s, az: 60, el: 40, d: lerp(820, 1180, n), ox: 0, oy: 0.19 };
+      if (name === 'home') return { ...s, az: 60, el: 40, d: lerp(820, 1180, n), ox: -0.07 * n, oy: 0.19 };
       return { ...s, d: s.d * lerp(1, TALL[name], n), ox: 0, oy: 0.19 };
     }
     // on wide screens the words sit left, so the world slides right
-    if (name === 'home') return { ...s, d: s.d * Math.max(1, 1.62 / a), ox: -0.205, oy: -0.06 };
+    // closest on wide monitors, a step back on laptop shapes so the field clears the name
+    if (name === 'home') return { ...s, d: s.d * Math.max(1, 1.8 / a), ox: -0.205, oy: -0.06 };
     return { ...s, d: s.d * Math.max(1, 1.45 / a), ox: -0.19, oy: 0 };
   }
 
@@ -266,8 +303,11 @@ export function createEngine(canvas, { reduced = false, onArrive, onPick, onHove
   let view = 'chase', shake = 0;
   // the tug's own footprint is tested, not just its middle, so it stops at a wall instead of half through it
   const blocked = (x, z) => x < ISLAND.x0 + 2 || x > ISLAND.x1 - 2 || z < ISLAND.z0 + 2.5 || z > ISLAND.z1 - 1.5 ||
-    field.colliders.some(([cx, cz, hw, hd]) => Math.abs(x - cx) < hw + 0.6 && Math.abs(z - cz) < hd + 0.6);
-  const FOOT = [[4.1, 2.1], [4.1, -2.1], [-4.1, 2.1], [-4.1, -2.1], [0, 2.1], [0, -2.1], [4.1, 0], [-4.1, 0]];
+    field.colliders.some(([cx, cz, hw, hd]) => Math.abs(x - cx) < hw + 0.6 && Math.abs(z - cz) < hd + 0.6) ||
+    // people and the baggage train move, so they are tested as circles each frame
+    [...life.obstacles, field.flyer.userData.obs].some((o) => o.r && (x - o.x) ** 2 + (z - o.z) ** 2 < (o.r + 0.6) ** 2);
+  const FOOT = [[4.1, 2.1], [4.1, -2.1], [-4.1, 2.1], [-4.1, -2.1], [2.05, 2.1], [2.05, -2.1], [0, 2.1], [0, -2.1],
+    [-2.05, 2.1], [-2.05, -2.1], [4.1, 0], [-4.1, 0]];
   const inside = (x, z, h) => FOOT.filter(([a, b]) => blocked(x + Math.cos(h) * a + Math.sin(h) * b, z - Math.sin(h) * a + Math.cos(h) * b)).length;
   // once a turn has pushed a corner into something, moves that do not push further in are allowed
   const hit = (x, z) => {
@@ -292,6 +332,17 @@ export function createEngine(canvas, { reduced = false, onArrive, onPick, onHove
     }
     if (near !== car.near) { car.near = near; onNear?.(near); }
   }
+
+  /* ---- the challenge marker: a glowing ring on the ground with a column of light over it ---- */
+  const marker = new THREE.Group();
+  const ringMat = new THREE.MeshBasicMaterial({ color: '#ffc23c', transparent: true, opacity: 0.95, toneMapped: false });
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(5.2, 0.38, 8, 48), ringMat);
+  ring.rotation.x = Math.PI / 2; ring.position.y = 0.4;
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(4.6, 4.6, 34, 32, 1, true), new THREE.MeshBasicMaterial({
+    color: '#ffb02e', transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
+  beam.position.y = 17;
+  marker.add(ring, beam); marker.visible = false;
+  scene.add(marker);
 
   /* ---- pointer ---- */
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
@@ -331,15 +382,16 @@ export function createEngine(canvas, { reduced = false, onArrive, onPick, onHove
 
   /* ---- loop ---- */
   let last = performance.now(), elapsed = 0, running = true, visible = true, raf = 0;
-  let count = 0, spent = 0, step = 0;
+  let count = 0, spent = 0, step = 0, shadowEvery = low ? 3 : 2;
   // step quality down on machines that cannot keep up
   function adapt(dt) {
     if (++count < 90) return;
     spent += dt;
     if (count < 210) return;
-    if (spent / 120 > 1 / 46 && step < 2) {
-      if (step === 0 && ao) ao.enabled = false;
-      else { renderer.setPixelRatio(1); resize(); }
+    if (spent / 120 > 1 / 46 && step < 3) {
+      if (step === 0 && ao?.enabled) ao.enabled = false;
+      else if (step <= 1) { renderer.setPixelRatio(1); resize(); }
+      else { bloom.enabled = false; shadowEvery = 4; }
       step++;
     }
     count = 30; spent = 0;
@@ -356,26 +408,32 @@ export function createEngine(canvas, { reduced = false, onArrive, onPick, onHove
     if (flying) deck.update(approach, dt, reduced);
     if (mode === 'drive') drive(dt);
     vehicle.update(reduced ? 0 : dt, M.whiteLamp.emissiveIntensity / 2.2, mode === 'drive');
+    life.update(elapsed, reduced ? 0 : dt, mode === 'drive' ? player.position : null, M.whiteLamp.emissiveIntensity / 2.2);
     place(dt);
     if (flying) sky.position.copy(camera.position);
     tilt.uniforms.time.value = elapsed % 10;
+    if (rain.visible) rain.material.uniforms.t.value = elapsed;
+    if (marker.visible) { const k = 1 + Math.sin(elapsed * 5) * 0.08; ring.scale.set(k, k, k); beam.material.opacity = 0.12 + Math.sin(elapsed * 3) * 0.05; }
     tilt.uniforms.amount.value = mode === 'approach' ? 0 : mode === 'drive' ? (view === 'chase' ? 0.3 : 0.5) : 1;
     tilt.uniforms.focus.value = 0.5 - cur.oy;
     // shadows move slowly, so half rate is enough
-    if (count % 2 === 0) renderer.shadowMap.needsUpdate = true;
+    if (count % shadowEvery === 0) renderer.shadowMap.needsUpdate = true;
     composer.render();
-    onFrame?.({ camera, mode, screenOf, field, car, approach, cur, route });
+    onFrame?.({ camera, mode, screenOf, field, car, approach, cur, route, pos: player.position });
     adapt(dt);
   }
 
   resize(); setTime('dusk');
   renderer.shadowMap.autoUpdate = false;
   addEventListener('resize', resize);
+  place(0);
   raf = requestAnimationFrame(frame);
 
   return {
-    setTime,
+    setTime, setWeather,
+    setMarker(x, z) { marker.visible = x != null; if (marker.visible) marker.position.set(x, 0, z); },
     get time() { return time; },
+    get weather() { return weather; },
     get mode() { return mode; },
     setRoute(from, to, k) {
       if (mode === 'drive') return;

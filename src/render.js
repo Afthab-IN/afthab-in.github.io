@@ -1,10 +1,13 @@
 // Static HTML from content.js, injected at build time so the words exist without JavaScript.
-import { me, chapters, countries, categories, projects, featured, capabilities, certificates, ventures } from './content.js';
+import { me, chapters, countries, categories, projects, featured, capabilities, certificates, ventures, MAIN, GALLERY, QUOTES, NOTES, SITE, ANALYTICS, CLIPS } from './content.js';
 
 export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const byId = Object.fromEntries(projects.map((p) => [p.id, p]));
 const catName = Object.fromEntries(categories.map(([id, n]) => [id, n]));
-const count = (cat) => projects.filter((p) => p.cat === cat).length;
+const top = projects.filter((p) => MAIN.includes(p.id));
+const rest = projects.filter((p) => !MAIN.includes(p.id));
+const count = (cat) => top.filter((p) => p.cat === cat).length;
+const searchText = (p) => esc([p.name, p.line, p.tech, p.kind, p.status, catName[p.cat]].join(' ').toLowerCase());
 
 const chapterHTML = (c, i) => `
 <section class="ch pass" id="${c.id}" data-shot="${c.id}" aria-labelledby="h-${c.id}">
@@ -14,7 +17,7 @@ const chapterHTML = (c, i) => `
     <p class="ch-role">${esc(c.role)}</p>
     <p>${esc(c.text)}</p>
     ${c.facts.length ? `<ul class="ch-facts">${c.facts.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>` : ''}
-    ${c.id === 'workshop' ? `<p><a class="act solid" href="#work">Open all ${projects.length} projects</a></p>` : ''}
+    ${c.id === 'workshop' ? `<p><a class="act solid" href="#work">See the work</a></p>` : ''}
     ${c.id === 'elsewhere' ? `<p><a class="act" href="#places">See the places</a></p>` : ''}
   </div>
   <p class="ch-num" aria-hidden="true">${i + 1}</p>
@@ -38,10 +41,10 @@ const featureHTML = (f, i) => {
 };
 
 export const tileHTML = (p) => `
-<li class="tile" data-cat="${p.cat}" data-kind="${p.kind}" data-search="${esc([p.name, p.line, p.tech, p.kind, p.status, catName[p.cat]].join(' ').toLowerCase())}">
+<li class="tile" data-cat="${p.cat}" data-kind="${p.kind}" data-search="${searchText(p)}"${CLIPS.includes(p.shot) ? ` data-clip="clips/${p.shot}.mp4"` : ''}>
   <button data-open="${p.id}">
     <span class="tile-img">${p.shot
-      ? `<img src="shots/${p.shot}.jpg" alt="" loading="lazy" width="640" height="400">`
+      ? `<img src="shots/t/${p.shot}.webp" alt="" loading="lazy" decoding="async" width="720" height="450">`
       : `<span class="noshot"><b>${esc(p.name)}</b><i>No public preview</i></span>`}</span>
     <span class="tile-name">${esc(p.name)}</span>
     <span class="tile-line">${esc(p.line)}</span>
@@ -49,7 +52,12 @@ export const tileHTML = (p) => `
   </button>
 </li>`;
 
-const career = [
+const rowHTML = (p) => `
+<li class="row" data-cat="${p.cat}" data-search="${searchText(p)}">
+  <button data-open="${p.id}"><b>${esc(p.name)}</b><span>${esc(p.line)}</span><em>${esc(p.kind)} / <i class="st st-${p.status.replace(/\s/g, '').toLowerCase()}">${esc(p.status)}</i></em></button>
+</li>`;
+
+export const career = [
   ['2026 to now', 'Member Technical Administrator', 'Brilliant Care, Chennai, hybrid'],
   ['2024 to 2026', 'Resolution Coordinator', 'Groupon, India, hybrid'],
   ['2022 to 2024', 'Officer, Airport Operations and Customer Service', 'IndiGo, Chennai Airport'],
@@ -57,13 +65,60 @@ const career = [
   ['2018 to 2022', 'B.E. Aeronautical Engineering, 7.5 GPA', 'Apollo Engineering College, Chennai'],
 ];
 
+/* ---------- one project: shared by the pop-up panel and the project's own page ---------- */
+// more real captures of the same project: each figure grows in proportion to its shape, so a mixed row is one height and full width
+function gallery(p, root) {
+  const list = GALLERY[p.shot];
+  if (!list) return '';
+  const what = { wide: 'further down the page', phone: 'on a phone' }, shape = { wide: 1.6, phone: 390 / 844 };
+  return `<div class="case-more">${list.map(([file, kind, title]) => `<figure style="--a:${shape[kind].toFixed(3)}"><img src="${root}shots/${file}.jpg" alt="${esc(title ? `A still from ${title}` : `${p.name} ${what[kind]}`)}" loading="lazy" decoding="async">${title ? '' : `<figcaption>${kind === 'phone' ? 'Phone' : 'Scrolled'}</figcaption>`}</figure>`).join('')}</div>`;
+}
+
+export function caseHTML(p, { root = '', page = false } = {}) {
+  const f = featured.find((x) => x.id === p.id), n = NOTES[p.id], q = QUOTES[p.id];
+  const role = f?.role ?? (p.kind === 'Client'
+    ? 'Direction and delivery for the client. Code written with AI tools.'
+    : 'Idea, direction, feedback and testing. Code written with AI tools.');
+  const block = (h, t) => `<div><h4>${h}</h4><p>${esc(t)}</p></div>`;
+  const H = page ? 'h1' : 'h3';
+  return `
+    ${p.shot ? `<img class="case-shot" src="${root}shots/${p.shot}.jpg" alt="Screenshot of ${esc(p.name)}">` : '<div class="case-none">No public preview for this one yet.</div>'}
+    ${gallery(p, root)}
+    <div class="case-main">
+      <p class="feat-meta">${esc(catName[p.cat])} / ${esc(p.kind)} / ${esc(p.status)}</p>
+      <${H} id="case-title">${esc(p.name)}</${H}>
+      <p class="case-line">${esc(f?.headline ?? p.line)}</p>
+      <p class="case-links">
+        ${p.url ? `<a class="act solid" href="${p.url}" target="_blank" rel="noopener">${p.cat === 'film' ? 'Watch' : 'Visit live'}</a>` : ''}
+        ${p.repo ? `<a class="act" href="${p.repo}" target="_blank" rel="noopener">Code on GitHub</a>` : ''}
+        ${!p.url && !p.repo ? '<span class="private">Not public. Ask me for a walkthrough.</span>' : ''}
+        ${page ? `<a class="act" href="${root}#p/${p.id}">See it in the airport</a>` : `<button class="act" data-share="${p.id}">Copy link</button>`}
+      </p>
+      <div class="case-grid">
+        ${f ? block('The problem', f.problem) + block('What got built', f.built) : block('What it is', p.line)}
+        ${block('My part', role)}
+        ${f ? block('Where it stands', f.result) : ''}
+        ${block('Made with', p.tech)}
+      </div>
+      ${n ? `<div class="case-notes"><h4>How it was made</h4><dl>
+        <div><dt>The hard part</dt><dd>${esc(n.hard)}</dd></div>
+        <div><dt>Me and the AI</dt><dd>${esc(n.split)}</dd></div>
+        <div><dt>What is next</dt><dd>${esc(n.next)}</dd></div></dl></div>` : ''}
+      ${q ? `<figure class="case-quote"><blockquote>${esc(q.text)}</blockquote><figcaption>${esc(q.who)}</figcaption></figure>` : ''}
+    </div>`;
+}
+
+export const pageURL = (id) => `${SITE}/p/${id}/`;
+
 export function renderPage() {
   return {
     '<!--chapters-->': chapters.map(chapterHTML).join(''),
     '<!--featured-->': featured.map(featureHTML).join(''),
-    '<!--filters-->': `<button aria-pressed="true" data-filter="all">Everything <sup>${projects.length}</sup></button>` +
-      categories.map(([id, n]) => `<button aria-pressed="false" data-filter="${id}">${esc(n)} <sup>${count(id)}</sup></button>`).join(''),
-    '<!--tiles-->': projects.map(tileHTML).join(''),
+    '<!--filters-->': `<button aria-pressed="true" data-filter="all">Everything <sup>${top.length}</sup></button>` +
+      categories.filter(([id]) => count(id)).map(([id, n]) => `<button aria-pressed="false" data-filter="${id}">${esc(n)} <sup>${count(id)}</sup></button>`).join(''),
+    '<!--tiles-->': top.map(tileHTML).join(''),
+    '<!--more-->': rest.map(rowHTML).join(''),
+    '<!--more-count-->': String(rest.length),
     '<!--ventures-->': ventures.map(([n, d, u, tag]) => `
       <li><a href="${u}" target="_blank" rel="noopener"><span class="v-name">${esc(n)}</span><span class="v-desc">${esc(d)}</span><span class="v-tag">${esc(tag)}</span></a></li>`).join(''),
     '<!--capabilities-->': capabilities.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join(''),
@@ -74,6 +129,8 @@ export function renderPage() {
     '<!--email-->': me.email,
     '<!--intro-->': esc(me.intro),
     '<!--line-->': esc(me.line),
-    '<!--count-->': String(projects.length),
+    '<!--count-->': String(top.length),
+    '<!--site-->': SITE,
+    '<!--analytics-->': ANALYTICS ? `<script data-goatcounter="https://${ANALYTICS}.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>` : '',
   };
 }

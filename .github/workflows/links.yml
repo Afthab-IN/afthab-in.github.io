@@ -1,0 +1,21 @@
+# Every Monday, check that the live project links still answer. If any are down, open an issue so it gets seen.
+name: Check project links
+on:
+  schedule: [{ cron: '30 3 * * 1' }]
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - id: run
+        shell: bash # pipefail, so a failed check is not hidden by tee
+        run: node scripts/check-links.mjs | tee result.txt
+      - if: failure()
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh issue create --title "A project link is down" --body-file result.txt
