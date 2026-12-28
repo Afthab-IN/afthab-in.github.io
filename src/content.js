@@ -125,7 +125,7 @@ const rows = [
   ['meridian', 'Meridian Ascent', 'web', 'Concept', 'Live', 'A fictional launch agency: hold to ignite, scroll to climb.', 'Web, motion', v('meridian-ascent'), '', 'meridian'],
   ['showup', 'ShowUp Digital', 'web', 'Concept', 'Live', 'An earlier studio idea that led to We Sort Sites.', 'Web', v('showupdigitall'), gh('showupdigitall'), 'showup'],
 
-  ['nomadya', 'NoMadYa', 'tools', 'Personal', 'Live', 'A trip planner for several passports and currencies.', 'Next.js, AI', v('nomadya'), '', 'nomadya'],
+  ['nomadya', 'NoMadYa', 'tools', 'Personal', 'Live', 'Visa rules for 199 passports, plus trip guides and costs for Indian travellers. Its AI planner is paused for now.', 'Next.js, Supabase, Vercel', v('nomadya'), '', 'nomadya'],
   ['grandtour', 'The Grand Tour', 'tools', 'Personal', 'Completed', 'An interactive plan for 27 countries in 34 days on a budget. A plan, not yet a trip.', 'MapLibre, Vite', v('grand-tour-kappa'), '', 'grand-tour'],
   ['publisher', 'Lorebrook Publisher', 'tools', 'Venture', 'Private', 'Approve a week of videos once; they post to YouTube, Instagram and Facebook on schedule.', 'Node.js, GitHub Actions, platform APIs', '', '', ''],
   ['crm', 'We Sort Sites CRM', 'tools', 'Venture', 'Private', 'Leads, projects, proposals and invoices for a one person studio.', 'Next.js, TypeScript, Supabase', '', '', ''],
@@ -162,7 +162,7 @@ const rows = [
 export const MAIN = ['chennai-live', 'marina-live', 'burj', 'aurora', 'oasis', 'verdance', 'throttle',
   'scale', 'deep', 'deeptime', 'freefall', 'solar',
   'virasat', 'magic', 'jathusana', 'wss', 'peda',
-  'grandtour', 'cockpit', 'range', 'lorebrook', 'steeper'];
+  'nomadya', 'grandtour', 'cockpit', 'range', 'lorebrook', 'steeper'];
 
 // extra real captures shown in a project's panel: [file under shots/, layout]. 'wide' is the desktop
 // site scrolled part way down, 'phone' is the same live site at phone size.
