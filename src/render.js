@@ -1,5 +1,18 @@
 // Static HTML from content.js, injected at build time so the words exist without JavaScript.
+import { ICONS, TOOL_ICONS } from './logos.js';
 import { me, chapters, countries, categories, projects, featured, capabilities, toolbox, certificates, ventures, MAIN, GALLERY, QUOTES, NOTES, SITE, ANALYTICS, CLIPS } from './content.js';
+
+// the marks above each toolbox entry: one-colour brand logos, or a letter badge
+// wordmark logos fill only a thin strip of their square, so they are drawn larger
+const WIDE = new Set(['webgl', 'opengl', 'gsap', 'zoho', 'zoom']);
+const toolIcons = (name) => {
+  const v = TOOL_ICONS[name];
+  if (!v) return '';
+  const inner = Array.isArray(v)
+    ? v.map((k) => `<svg${WIDE.has(k) ? ' class="wide"' : ''} viewBox="0 0 24 24" role="img" aria-label="${esc(ICONS[k].title)}"><path d="${ICONS[k].d}"/></svg>`).join('')
+    : `<i class="tb-badge" aria-hidden="true">${esc(v)}</i>`;
+  return `<span class="tb-ic">${inner}</span>`;
+};
 
 export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const byId = Object.fromEntries(projects.map((p) => [p.id, p]));
@@ -123,7 +136,7 @@ export function renderPage() {
       <li><a href="${u}" target="_blank" rel="noopener"><span class="v-name">${esc(n)}</span><span class="v-desc">${esc(d)}</span><span class="v-tag">${esc(tag)}</span></a></li>`).join(''),
     '<!--capabilities-->': capabilities.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join(''),
     '<!--career-->': career.map(([w, t, o]) => `<li><span>${w}</span><b>${esc(t)}</b><em>${esc(o)}</em></li>`).join(''),
-    '<!--toolbox-->': toolbox.map(([g, tools]) => `<div class="tb-group"><h4>${esc(g)}</h4><ul>${tools.map(([n, u]) => `<li><b>${esc(n)}</b><span>${esc(u)}</span></li>`).join('')}</ul></div>`).join(''),
+    '<!--toolbox-->': toolbox.map(([g, tools]) => `<div class="tb-group"><h4>${esc(g)}</h4><ul>${tools.map(([n, u]) => `<li>${toolIcons(n)}<b>${esc(n)}</b><span>${esc(u)}</span></li>`).join('')}</ul></div>`).join(''),
     '<!--certs-->': certificates.map(esc).join(', '),
     '<!--places-->': countries.map(([id, n]) => `<figure><img src="me/${id}.jpg" alt="Afthab in ${esc(n)}" loading="lazy"><figcaption>${esc(n)}</figcaption></figure>`).join(''),
     '<!--links-->': me.links.map(([n, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${esc(n)}</a></li>`).join(''),
