@@ -69,9 +69,35 @@ export const chapters = [
   },
 ];
 
+// In the order I first went. Stories are from my own photos and their GPS; no dates, on purpose.
+// [code, name, story, stops, [lat, lon] for the map]
 export const countries = [
-  ['in', 'India'], ['vn', 'Vietnam'], ['my', 'Malaysia'], ['hk', 'Hong Kong'], ['mo', 'Macau'], ['kz', 'Kazakhstan'],
-  ['lk', 'Sri Lanka'], ['th', 'Thailand'], ['la', 'Laos'], ['kh', 'Cambodia'], ['sg', 'Singapore'], ['id', 'Indonesia'],
+  ['in', 'India', 'More than twenty trips around the south, from the misty hills to the last tip of the country.', 'Kolli Hills · Yelagiri · Jog Falls · Kanyakumari · Pondicherry · Tiruvannamalai', [13.08, 80.27]],
+  ['vn', 'Vietnam', 'My first trip abroad. North to south in one go.', 'Hanoi · Ha Long Bay · Ninh Binh · Da Nang · Hoi An · Saigon', [15.88, 108.33]],
+  ['my', 'Malaysia', 'Three visits, and the last stop of the overland loop.', 'Kuala Lumpur · Melaka · Genting · Putrajaya · Batu Caves', [3.14, 101.69]],
+  ['hk', 'Hong Kong', 'The harbour at night, then a hike on Lantau that became a short film.', 'Avenue of Stars · Lantau', [22.3, 114.17]],
+  ['mo', 'Macau', 'A day trip across the water from Hong Kong.', '', [22.19, 113.54]],
+  ['kz', 'Kazakhstan', 'Winter in Central Asia: a red canyon, a frozen lake and a glacier.', 'Almaty · Charyn Canyon · Kolsai Lakes', [43.24, 76.95]],
+  ['lk', 'Sri Lanka', 'Twenty-one hours on a layover, spent out in the city.', 'Colombo · Port City', [6.93, 79.85]],
+  ['th', 'Thailand', 'Bangkok and Pattaya, then north by night train and on to the Laos border.', 'Bangkok · Pattaya · Chiang Mai · Chiang Khong', [13.75, 100.5]],
+  ['la', 'Laos', 'In over the Friendship Bridge, a sleeper bus to Luang Prabang, then the fast train south.', 'Huay Xai · Luang Prabang · Kuang Si · Vang Vieng · Vientiane', [19.89, 102.13]],
+  ['kh', 'Cambodia', 'Reached overland from Laos without a single flight. Angkor Wat at sunrise.', 'Siem Reap · Angkor Wat · Bayon', [13.41, 103.87]],
+  ['sg', 'Singapore', 'Four days, starting with the Changi waterfall that turned out to be a screen.', 'Changi · Marina Bay', [1.29, 103.85]],
+  ['id', 'Indonesia', 'Bali, and a boat out to the Gili Islands.', 'Uluwatu · Mount Batur · Nusa Penida · Gili Islands', [-8.4, 115.19]],
+];
+
+// the overland loop through Thailand, Laos and Cambodia, drawn on the map: [lat, lon]
+export const overland = [
+  [13.75, 100.5], [18.79, 98.98], [20.26, 100.41], [19.89, 102.13], [18.92, 102.45], [17.97, 102.6],
+  [17.88, 102.74], [13.75, 100.5], [13.66, 102.56], [13.36, 103.86], [13.66, 102.56], [13.75, 100.5],
+];
+
+export const travelStats = [['12', 'countries'], ['3', 'crossed overland in one loop'], ['20+', 'trips around South India']];
+
+export const travelWays = [
+  ['Research first', 'I plan a trip the way I plan a build. That habit turned into', [['NoMadYa', '/p/nomadya/'], ['The Grand Tour', '/p/grandtour/']]],
+  ['Overland when I can', 'Night trains, sleeper buses and land borders show you more of a place than an airport does.', []],
+  ['Filmed on a 360 camera', 'Everything goes on an Insta360 and comes back as Reels and short films.', []],
 ];
 
 export const categories = [

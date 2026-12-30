@@ -1,6 +1,39 @@
 // Static HTML from content.js, injected at build time so the words exist without JavaScript.
 import { ICONS, TOOL_ICONS } from './logos.js';
-import { me, chapters, countries, categories, projects, featured, capabilities, toolbox, certificates, ventures, MAIN, GALLERY, QUOTES, NOTES, SITE, ANALYTICS, CLIPS } from './content.js';
+import { LAND_BITS, MAP } from './land-grid.js';
+import { me, chapters, countries, overland, travelStats, travelWays, categories, projects, featured, capabilities, toolbox, certificates, ventures, MAIN, GALLERY, QUOTES, NOTES, SITE, ANALYTICS, CLIPS } from './content.js';
+
+// A dot map of the region, drawn once at build time: land as dots, dashed flights out of
+// Chennai, the overland loop as a solid line and a numbered pin for each country.
+const travelMap = () => {
+  const { lon0: LON0, lon1: LON1, lat0: LAT0, lat1: LAT1, step, cols, rows } = MAP, K = Math.cos(18 * Math.PI / 180), S = 10;
+  const X = (lon) => +((lon - LON0) * K * S).toFixed(1), Y = (lat) => +((LAT1 - lat) * S).toFixed(1);
+  const W = X(LON1), H = Y(LAT0);
+  const bytes = Uint8Array.from(atob(LAND_BITS), (c) => c.charCodeAt(0));
+  let dots = '';
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    const i = r * cols + c;
+    if (bytes[i >> 3] & (128 >> (i & 7))) dots += `M${X(LON0 + (c + 0.5) * step)} ${Y(LAT1 - (r + 0.5) * step)}h0`;
+  }
+  const [hy, hx] = countries[0][4];
+  const home = [X(hx), Y(hy)];
+  const OVERLAND = new Set(['la', 'kh']);
+  const arcs = countries.slice(1).filter(([id]) => !OVERLAND.has(id)).map(([, , , , [la, lo]]) => {
+    const [x, y] = [X(lo), Y(la)], mx = (home[0] + x) / 2, my = (home[1] + y) / 2;
+    const dx = x - home[0], dy = y - home[1], len = Math.hypot(dx, dy) || 1, bend = Math.min(80, len * 0.22);
+    return `M${home[0]} ${home[1]}Q${(mx - dy / len * bend).toFixed(1)} ${(my + dx / len * bend).toFixed(1)} ${x} ${y}`;
+  }).join('');
+  const loop = overland.map(([la, lo], k) => `${k ? 'L' : 'M'}${X(lo)} ${Y(la)}`).join('');
+  // label nudges where pins sit close together
+  const NUDGE = { hk: [16, -4], mo: [-16, 10], th: [-16, 4], kh: [16, 6], my: [-16, 4], sg: [14, 10], la: [16, -6] };
+  const pins = countries.map(([id, name, , , [la, lo]], k) => {
+    const [x, y] = [X(lo), Y(la)], [nx, ny] = NUDGE[id] ?? [16, 5];
+    const label = k ? String(k).padStart(2, '0') : 'Home';
+    return `<g class="tr-pin${k ? '' : ' home'}"><title>${esc(name)}</title><circle cx="${x}" cy="${y}" r="${k ? 5 : 7}"/><text x="${x + nx}" y="${y + ny}" text-anchor="${nx < 0 ? 'end' : 'start'}">${label}</text></g>`;
+  }).join('');
+  return `<svg viewBox="-20 -10 ${W + 40} ${H + 20}" role="img" aria-label="Map of the twelve countries, with flights from Chennai and the overland loop through Thailand, Laos and Cambodia">
+<path class="tr-land" d="${dots}"/><path class="tr-fly" d="${arcs}"/><path class="tr-loop" d="${loop}"/>${pins}</svg>`;
+};
 
 // the marks above each toolbox entry: one-colour brand logos, or a letter badge
 // wordmark logos fill only a thin strip of their square, so they are drawn larger
@@ -138,7 +171,10 @@ export function renderPage() {
     '<!--career-->': career.map(([w, t, o]) => `<li><span>${w}</span><b>${esc(t)}</b><em>${esc(o)}</em></li>`).join(''),
     '<!--toolbox-->': toolbox.map(([g, tools]) => `<div class="tb-group"><h4>${esc(g)}</h4><ul>${tools.map(([n, u]) => `<li>${toolIcons(n)}<b>${esc(n)}</b><span>${esc(u)}</span></li>`).join('')}</ul></div>`).join(''),
     '<!--certs-->': certificates.map(esc).join(', '),
-    '<!--places-->': countries.map(([id, n]) => `<figure><img src="me/${id}.jpg" alt="Afthab in ${esc(n)}" loading="lazy"><figcaption>${esc(n)}</figcaption></figure>`).join(''),
+    '<!--places-->': countries.map(([id, n, story, stops], k) => `<figure><img src="me/${id}.jpg" alt="Afthab in ${esc(n)}" loading="lazy"><figcaption><span class="tr-n">${k ? String(k).padStart(2, '0') : 'Home'}</span><b>${esc(n)}</b><p>${esc(story)}</p>${stops ? `<small>${esc(stops)}</small>` : ''}</figcaption></figure>`).join(''),
+    '<!--travel-map-->': travelMap(),
+    '<!--travel-stats-->': travelStats.map(([v, l]) => `<div><dt>${esc(v)}</dt><dd>${esc(l)}</dd></div>`).join(''),
+    '<!--travel-ways-->': travelWays.map(([h, t, links]) => `<div><h4>${esc(h)}</h4><p>${esc(t)}${links.length ? ' ' + links.map(([n, u]) => `<a href="${u}">${esc(n)}</a>`).join(' and ') + '.' : ''}</p></div>`).join(''),
     '<!--links-->': me.links.map(([n, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${esc(n)}</a></li>`).join(''),
     '<!--email-->': me.email,
     '<!--intro-->': esc(me.intro),

@@ -214,7 +214,31 @@ main { position: relative; z-index: 1; pointer-events: none; }
 .strip { display: flex; gap: 14px; overflow-x: auto; padding: 0 var(--pad) 22px; scroll-snap-type: x mandatory; scroll-padding-inline: var(--pad); }
 .strip figure { flex: 0 0 min(330px, 72vw); scroll-snap-align: start; }
 .strip img { width: 100%; aspect-ratio: 3/4; object-fit: cover; height: auto; }
-.strip figcaption { font: 800 24px var(--display); margin-top: 10px; }
+.strip figcaption { margin-top: 12px; display: grid; gap: 6px; }
+.strip figcaption b { font: 800 26px/1 var(--display); }
+.strip figcaption p { font-size: 15px; line-height: 1.45; opacity: .85; }
+.strip figcaption small { font: 500 11.5px/1.5 'Mono', monospace; letter-spacing: .03em; opacity: .6; }
+.tr-n { font: 500 12px 'Mono', monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--amber); }
+.tr-hint { padding: 0 var(--pad); font: 500 12px 'Mono', monospace; opacity: .55; }
+.tr-top { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 90px); padding: 0 var(--pad); margin-bottom: clamp(48px, 6vw, 90px); align-items: center; }
+.tr-map svg { width: 100%; height: auto; display: block; overflow: visible; }
+.tr-land { stroke: rgba(246, 243, 239, .26); stroke-width: 3; stroke-linecap: round; fill: none; }
+.tr-fly { fill: none; stroke: var(--white); stroke-opacity: .5; stroke-width: 1.4; stroke-dasharray: 5 6; }
+.tr-loop { fill: none; stroke: var(--amber); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.tr-pin circle { fill: var(--orange); stroke: var(--ink); stroke-width: 2; }
+.tr-pin.home circle { fill: var(--white); }
+.tr-pin text { font: 600 15px 'Mono', monospace; fill: var(--white); paint-order: stroke; stroke: var(--ink); stroke-width: 4px; }
+.tr-map figcaption { margin-top: 14px; font: 500 12px 'Mono', monospace; opacity: .7; display: flex; gap: 8px 22px; flex-wrap: wrap; }
+.tr-map figcaption span { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.tr-map .k { display: inline-block; width: 26px; height: 0; border-top: 2px dashed rgba(246, 243, 239, .6); }
+.tr-map .k.loop { border-top: 3px solid var(--amber); }
+.tr-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-bottom: 40px; }
+.tr-stats dt { font: 800 clamp(44px, 5vw, 76px)/1 var(--display); color: var(--amber); }
+.tr-stats dd { font-size: 14px; line-height: 1.35; opacity: .8; margin-top: 6px; }
+.tr-ways { display: grid; gap: 22px; }
+.tr-ways h4 { font: 800 22px/1.1 var(--display); margin-bottom: 6px; }
+.tr-ways p { opacity: .82; max-width: 48ch; }
+.tr-ways a { color: var(--amber); }
 
 /* ---------- final approach ---------- */
 .landing { position: relative; height: 380vh; --hud-show: 1; --card: 0; }
@@ -354,6 +378,8 @@ dialog[open] { animation: rise-d .45s cubic-bezier(.2, .8, .2, 1); }
   .tiles.list button { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   .tiles.list .tile-line { display: block; }
   .ventures a, .caps div, .career li { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .tr-top { grid-template-columns: minmax(0, 1fr); }
+  .tr-stats dt { font-size: 40px; }
   .tb-group ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; } .tb-group b { font-size: 16px; } .tb-group span { font-size: 13px; }
   .v-tag { justify-self: start; }
   #frame { display: none; }
