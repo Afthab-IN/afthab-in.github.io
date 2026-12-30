@@ -123,8 +123,8 @@ function gallery(p, root) {
 export function caseHTML(p, { root = '', page = false } = {}) {
   const f = featured.find((x) => x.id === p.id), n = NOTES[p.id], q = QUOTES[p.id];
   const role = f?.role ?? (p.kind === 'Client'
-    ? 'Direction, design and delivery for the client, built with AI-assisted development.'
-    : 'Idea, design, AI-assisted development and testing.');
+    ? 'Direction, design and delivery for the client.'
+    : 'Idea, design, build and testing.');
   const block = (h, t) => `<div><h4>${h}</h4><p>${esc(t)}</p></div>`;
   const H = page ? 'h1' : 'h3';
   return `
@@ -148,7 +148,7 @@ export function caseHTML(p, { root = '', page = false } = {}) {
       </div>
       ${n ? `<div class="case-notes"><h4>How it was made</h4><dl>
         <div><dt>The hard part</dt><dd>${esc(n.hard)}</dd></div>
-        <div><dt>Me and the AI</dt><dd>${esc(n.split)}</dd></div>
+        <div><dt>My calls</dt><dd>${esc(n.split)}</dd></div>
         <div><dt>What is next</dt><dd>${esc(n.next)}</dd></div></dl></div>` : ''}
       ${q ? `<figure class="case-quote"><blockquote>${esc(q.text)}</blockquote><figcaption>${esc(q.who)}</figcaption></figure>` : ''}
     </div>`;
