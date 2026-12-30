@@ -1,5 +1,5 @@
 // Static HTML from content.js, injected at build time so the words exist without JavaScript.
-import { me, chapters, countries, categories, projects, featured, capabilities, certificates, ventures, MAIN, GALLERY, QUOTES, NOTES, SITE, ANALYTICS, CLIPS } from './content.js';
+import { me, chapters, countries, categories, projects, featured, capabilities, toolbox, certificates, ventures, MAIN, GALLERY, QUOTES, NOTES, SITE, ANALYTICS, CLIPS } from './content.js';
 
 export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const byId = Object.fromEntries(projects.map((p) => [p.id, p]));
@@ -77,8 +77,8 @@ function gallery(p, root) {
 export function caseHTML(p, { root = '', page = false } = {}) {
   const f = featured.find((x) => x.id === p.id), n = NOTES[p.id], q = QUOTES[p.id];
   const role = f?.role ?? (p.kind === 'Client'
-    ? 'Direction and delivery for the client. Code written with AI tools.'
-    : 'Idea, direction, feedback and testing. Code written with AI tools.');
+    ? 'Direction, design and delivery for the client, built with AI-assisted development.'
+    : 'Idea, design, AI-assisted development and testing.');
   const block = (h, t) => `<div><h4>${h}</h4><p>${esc(t)}</p></div>`;
   const H = page ? 'h1' : 'h3';
   return `
@@ -123,12 +123,14 @@ export function renderPage() {
       <li><a href="${u}" target="_blank" rel="noopener"><span class="v-name">${esc(n)}</span><span class="v-desc">${esc(d)}</span><span class="v-tag">${esc(tag)}</span></a></li>`).join(''),
     '<!--capabilities-->': capabilities.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join(''),
     '<!--career-->': career.map(([w, t, o]) => `<li><span>${w}</span><b>${esc(t)}</b><em>${esc(o)}</em></li>`).join(''),
+    '<!--toolbox-->': toolbox.map(([g, tools]) => `<div class="tb-group"><h4>${esc(g)}</h4><ul>${tools.map(([n, u]) => `<li><b>${esc(n)}</b><span>${esc(u)}</span></li>`).join('')}</ul></div>`).join(''),
     '<!--certs-->': certificates.map(esc).join(', '),
     '<!--places-->': countries.map(([id, n]) => `<figure><img src="me/${id}.jpg" alt="Afthab in ${esc(n)}" loading="lazy"><figcaption>${esc(n)}</figcaption></figure>`).join(''),
     '<!--links-->': me.links.map(([n, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${esc(n)}</a></li>`).join(''),
     '<!--email-->': me.email,
     '<!--intro-->': esc(me.intro),
     '<!--line-->': esc(me.line),
+    '<!--role-->': esc(me.role),
     '<!--count-->': String(top.length),
     '<!--site-->': SITE,
     '<!--analytics-->': ANALYTICS ? `<script data-goatcounter="https://${ANALYTICS}.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>` : '',

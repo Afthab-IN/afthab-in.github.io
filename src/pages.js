@@ -1,7 +1,7 @@
 // Pages written at build time beside the main one: a page per project (so a shared link has its own
 // title and picture and search engines can list it), a printable CV, the sitemap and robots file.
 import fs from 'node:fs';
-import { projects, featured, me, MAIN, SITE, ANALYTICS, capabilities, certificates, categories } from './content.js';
+import { projects, featured, me, MAIN, SITE, ANALYTICS, capabilities, toolbox, certificates, categories } from './content.js';
 import { caseHTML, esc, career } from './render.js';
 
 const LOGO = fs.readFileSync(new URL('../public/logo.svg', import.meta.url), 'utf8').replace(/<\?xml[^>]*>/, '');
@@ -111,13 +111,15 @@ export function cvPage() {
     body: `<div class="cv-tools"><a class="act" href="/">Back to the site</a><a class="act" href="/cv.pdf" download>Download PDF</a></div>
 <main class="cv">
   <h1>${esc(me.name)}</h1>
-  <p class="line">${esc(me.line)}</p>
+  <p class="line">${esc(me.role)}. ${esc(me.line)}</p>
   <p class="contact"><span>${esc(me.city)}</span><a href="mailto:${me.email}">${esc(me.email)}</a>${me.links.slice(0, 3).map(([n, u]) => `<a href="${u}">${esc(u.replace(/^https:\/\/(www\.)?/, ''))}</a>`).join('')}<a href="${SITE}">${esc(SITE.replace('https://', ''))}</a></p>
   <p>${esc(me.intro)}</p>
   <h2>Experience and education</h2>
   <ul>${career.map(([w, t, o]) => `<li><span>${esc(w)}</span><b>${esc(t)}</b><em>${esc(o)}</em></li>`).join('')}</ul>
   <h2>What I do</h2>
   <dl>${capabilities.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+  <h2>Toolbox</h2>
+  <dl>${toolbox.map(([g, tools]) => `<div><dt>${esc(g)}</dt><dd>${tools.map(([n]) => esc(n)).join(', ')}</dd></div>`).join('')}</dl>
   <h2>Selected work</h2>
   <ul>${work.map((p) => `<li><span>${esc(p.status)}</span><b>${esc(p.name)}</b><em>${esc(featured.find((f) => f.id === p.id).headline)} ${p.url ? esc(p.url.replace(/^https:\/\/(www\.)?/, '')) : ''}</em></li>`).join('')}</ul>
   <h2>Aviation certificates</h2>

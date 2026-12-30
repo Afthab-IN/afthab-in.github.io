@@ -197,6 +197,13 @@ main { position: relative; z-index: 1; pointer-events: none; }
 .career b { font-size: 21px; }
 .career em { font-style: normal; opacity: .7; }
 .certs { margin-top: 18px; max-width: 80ch; opacity: .85; }
+.tb-note { opacity: .75; margin: -10px 0 10px; }
+.toolbox { display: grid; gap: 34px; }
+.tb-group h4 { font: 500 13px 'Mono', monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--amber); border-top: 1px solid rgba(246, 243, 239, .2); padding-top: 16px; margin: 0 0 14px; }
+.tb-group ul { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px 28px; margin: 0; padding: 0; }
+.tb-group li { display: grid; gap: 3px; align-content: start; }
+.tb-group b { font: 700 18px/1.2 var(--display); }
+.tb-group span { font-size: 14px; line-height: 1.4; opacity: .7; }
 
 .sheet .s-places { padding-inline: 0; }
 .s-places .s-head { padding-inline: var(--pad); }
@@ -343,6 +350,7 @@ dialog[open] { animation: rise-d .45s cubic-bezier(.2, .8, .2, 1); }
   .tiles.list button { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   .tiles.list .tile-line { display: block; }
   .ventures a, .caps div, .career li { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .tb-group ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; } .tb-group b { font-size: 16px; } .tb-group span { font-size: 13px; }
   .v-tag { justify-self: start; }
   #frame { display: none; }
   .hud-text { font-size: 23px; }

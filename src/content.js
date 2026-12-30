@@ -11,8 +11,9 @@ export const me = {
   full: 'Syed Afthab Hussain K A',
   city: 'Chennai, India',
   line: 'I research it, then I build it.',
+  role: 'Creative technologist and IT administrator',
   intro:
-    'Aeronautical engineer by training. Airport ground operations, then escalations, now IT. On the side I make websites, 3D worlds, games and films, with AI as my crew.',
+    'Creative technologist and IT administrator. Aeronautical engineer by training, then airport operations and escalations, now IT. I take ideas from research to launch: websites, 3D worlds, games and films, built with AI-assisted development.',
   email: 'afthab@wesortsites.com',
   links: [
     ['LinkedIn', 'https://www.linkedin.com/in/syedafthabhussainka'],
@@ -56,7 +57,7 @@ export const chapters = [
     id: 'workshop', stand: 'Stand 5', place: 'The workshop', when: 'Nights and weekends',
     title: 'And the things nobody asked for.',
     role: 'Each miniature here is a real project. Pick one up.',
-    text: 'A city in 3D. A scroll from a proton to the universe. A rug that unrolls. I bring the idea, the direction, the taste and the testing. AI tools write most of the code.',
+    text: 'A city in 3D. A scroll from a proton to the universe. A rug that unrolls. I lead each one from idea to launch: research, design, AI-assisted development, testing and release.',
     facts: [],
   },
   {
@@ -250,12 +251,72 @@ export const featured = [
 
 export const capabilities = [
   ['Direct', 'Creative direction, concept, visual taste, storytelling, product thinking, feedback that gets specific.'],
-  ['Build with AI', 'Claude and ChatGPT for code, imagery and drafts. I brief, test, reject and approve.'],
+  ['AI-assisted development', 'Expert at building with Claude, Claude Code and ChatGPT: I scope the build, choose the stack, review and test every change, and ship it.'],
   ['Web and 3D', 'Three.js, WebGL, React, Next.js, Vite, TypeScript, Supabase, Vercel, GitHub Pages, MapLibre, Godot.'],
   ['IT operations', 'Zoho One administration, endpoint and mobile device management, Apple Business, onboarding and user support.'],
   ['Security awareness', 'Staff training and authorised phishing simulations.'],
   ['Film', 'Beat-cut editing, colour grading, animation, 360 reframing, thumbnails and channel design.'],
   ['People', 'Front line customer service, escalations, operations under a clock.'],
+];
+
+// Every tool here is used in a real project on this machine or in my day job; the second
+// field says where. Names only for work tools: nothing about how the team is set up.
+export const toolbox = [
+  ['Web and apps', [
+    ['React and Next.js', 'NoMadYa, the We Sort Sites CRM'],
+    ['TypeScript and JavaScript', 'most builds on this site'],
+    ['Vite', 'the 3D worlds and this site'],
+    ['Tailwind CSS', 'NoMadYa, the CRM'],
+    ['GSAP and Lenis', 'scroll motion on Virasat and this site'],
+    ['Supabase', 'sign in and data for NoMadYa, the CRM and a prayer app'],
+    ['Vercel', 'more than fifty live sites'],
+    ['GitHub, Pages and Actions', 'this site, the 3D worlds, the Lorebrook publisher'],
+    ['Resend and Nodemailer', 'contact forms and sign in emails'],
+    ['OpenAI API', 'the NoMadYa trip planner'],
+  ]],
+  ['3D, maps and games', [
+    ['Three.js and WebGL', 'Chennai, Live, Burj Khalifa, Aurora, Oasis'],
+    ['GLSL shaders', 'the aurora sky, the dunes, the rolling rug'],
+    ['Godot and GDScript', 'Verdance and a Chennai game'],
+    ['Unreal Engine and C++', 'ArcSurge'],
+    ['Blender', 'product renders for scroll sites'],
+    ['MapLibre', 'The Grand Tour and Varkala \'26'],
+    ['OpenStreetMap and Overture data', 'the Chennai and Marina models'],
+    ['Python for map data', 'building and road pipelines, with Shapely'],
+    ['Roblox Luau and Rojo', 'Hill Climb'],
+    ['Canvas and WebAudio', 'The Scale of Everything, Spectra'],
+  ]],
+  ['Video, sound and design', [
+    ['ffmpeg', 'cutting, grading and encoding every film and Reel'],
+    ['Remotion', 'edits built in code'],
+    ['Insta360 Studio', '360 footage reframed for travel Reels'],
+    ['Colour grading', 'a grade per shot, not one LUT'],
+    ['Whisper', 'captions and transcripts'],
+    ['librosa', 'beat grids for beat-cut edits'],
+    ['F5-TTS', 'voice-over from a short voice sample'],
+    ['HTML animation', 'the Lorebrook book summaries'],
+  ]],
+  ['Automation and AI', [
+    ['Claude and Claude Code', 'daily driver for code, research and review'],
+    ['ChatGPT', 'images, drafts and second opinions'],
+    ['Playwright', 'screenshots, demo videos and browser QA'],
+    ['Python and shell scripts', 'pipelines, audits and batch jobs'],
+    ['Node.js', 'publishers, tooling and decks'],
+    ['PptxGenJS', 'training decks generated from code'],
+    ['Swift and AppKit', 'two native Mac overlay apps'],
+    ['Chrome extensions', 'Unreel'],
+    ['Android WebView', 'TV Home'],
+  ]],
+  ['IT and workplace', [
+    ['Zoho One', 'Mail, Cliq, WorkDrive, Learn, Creator, Directory, Vault, People and CRM administration'],
+    ['ManageEngine Endpoint Central', 'Windows and Mac management, patching and software deployment'],
+    ['Apple Business Manager and MDM', 'Mac and iPhone enrolment'],
+    ['Tailscale', 'secure remote access'],
+    ['Zoom', 'meetings and webinars'],
+    ['Yeastar and Telnyx', 'business calling and texting'],
+    ['Security awareness', 'staff training and authorised phishing simulations'],
+    ['HIPAA safeguards', 'security reviews for a healthcare team'],
+  ]],
 ];
 
 export const certificates = ['AVSEC', 'Dangerous Goods (DGR)', 'AOCS', 'Ramp Safety', 'International Travel Documents', 'Passenger Handling Verbiage'];
@@ -274,52 +335,52 @@ export const QUOTES = {};
 export const NOTES = {
   'chennai-live': {
     hard: 'The OpenStreetMap boundary for the metro area follows an old coastline and cut Marina Beach to 37%. The fix takes land from the boundary inland and from the mapped coastline on the sea side.',
-    split: 'AI tools wrote the pipeline and modelled the landmarks. I set the rules: real names as plain lit letters with no logos, building sites shown as they stand today, and roads built drive-ready.',
+    split: 'I built the pipeline and the landmark models with AI-assisted development, and set the rules: real names as plain lit letters with no logos, building sites shown as they stand today, and roads built drive-ready.',
     next: 'Flights already follow the airport timetable. Next come trains and boats on real timetables, then ways to explore it yourself: drive, cycle, fly, walk and climb the lighthouse.',
   },
   'marina-live': {
     hard: 'Chennai Central\'s heritage building is not in OpenStreetMap at all, so its 190 by 28 metre footprint is illustrated. Every building records where its height came from, and a Sources toggle shows that.',
-    split: 'It was built from my brief, in the style of an existing city model I pointed to. AI tools wrote the data pipeline and the 14 landmark models. I chose to publish on GitHub Pages straight away.',
+    split: 'It was built from my brief, in the style of an existing city model I pointed to. I built the data pipeline and the 14 landmark models with AI-assisted development. I chose to publish on GitHub Pages straight away.',
     next: 'It has not been tested on a real phone GPU yet. An 1844 lighthouse column by the High Court is mapped but not modelled.',
   },
   burj: {
     hard: 'An 828 metre tower forces the camera to tilt up, and the lake drops out of frame. A visibility search inside the page found the one balcony view that holds both the lake and the tower.',
-    split: 'I asked for the Burj Khalifa and picked the scope: the tower with Downtown, a day to night slider, a scene that reacts to clicks, and a public release. AI tools wrote the code and the fountain music.',
+    split: 'I asked for the Burj Khalifa and picked the scope: the tower with Downtown, a day to night slider, a scene that reacts to clicks, and a public release. The code and the fountain music were built with AI-assisted development.',
     next: 'The sound has not been checked by ear yet.',
   },
   aurora: {
     hard: 'Drawing the aurora cost about 18 ms per frame at full resolution. A small noise texture and a half resolution aurora pass brought it to a steady 60 fps at 1440 by 900.',
-    split: 'After the oasis I asked for something different. I chose an Arctic aurora night over the suggested coral reef and asked for a world that reacts to you. The visual design was left to AI tools.',
+    split: 'After the oasis I asked for something different. I chose an Arctic aurora night over the suggested coral reef and asked for a world that reacts to you. I left the visual design open for the AI to explore, then chose.',
     next: 'The sound has only been tested in a headless browser, not by ear.',
   },
   oasis: {
     hard: 'The water caustics formula blew up to huge values, and the bloom turned the whole frame white. Clamping the value before raising it to a power fixed it.',
-    split: 'I saw an AI-made dunes scene on Threads and asked whether a browser could run one. I set the scope, orbit plus drone shots for Mac browsers, and asked for a polish pass. AI tools wrote it.',
+    split: 'I saw an AI-made dunes scene on Threads and asked whether a browser could run one. I set the scope, orbit plus drone shots for Mac browsers, then ran a polish pass. Built with AI-assisted development.',
     next: 'The sunset still reads quite orange, and the frame rate after the last palm detail pass has not been cleanly re-measured.',
   },
   virasat: {
     hard: 'On my phone the pinned scroll felt stuck. Phones and touch tablets now get a compact mode: the rug pile becomes a swipe deck with Back and Next buttons, and client homes become a swipe carousel.',
-    split: 'AI tools wrote the code, including the shader that rolls a real rug photo into a spiral. I picked the direction, called The Weave, put the collection first and asked for 3D scroll animation.',
+    split: 'I built it with AI-assisted development, including the shader that rolls a real rug photo into a spiral. I picked the direction, called The Weave, put the collection first and asked for 3D scroll animation.',
     next: 'Three rug names are readings of uncaptioned photos and still need Sami\'s confirmation. No prices are shown, because he answers those by message.',
   },
   verdance: {
     hard: 'A test written for the wading sound found no ground anywhere between 3 metres below sea level and the shore: a hidden 3 metre step around every coastline. One formula fix smoothed the sea floor.',
-    split: 'I asked for real 3D games, then for trees you cannot walk through. AI tools wrote about 4,600 lines of GDScript in Godot, since Unreal would not fit on my laptop, and tested it with a playtest bot.',
+    split: 'I asked for real 3D games, then for trees you cannot walk through. I built it in Godot with AI-assisted development, about 4,600 lines of GDScript, since Unreal would not fit on my laptop, and tested it with a playtest bot.',
     next: 'Apart from the player character, all the art is generated in code, and terrain chunks are still built on the main thread.',
   },
   lorebrook: {
     hard: 'GitHub\'s free scheduler fired hours late, so videos missed their slot. A small job on my Mac now starts the runner only when an approved video is due, and the GitHub schedule stays as a backup.',
-    split: 'I rated every video in the library as post, fix or skip. My note that the characters looked broken led AI tools to redo the 48 Laws videos with chess pieces. Nothing posts without my approval.',
+    split: 'I rated every video in the library as post, fix or skip. My note that the characters looked broken led to the 48 Laws videos being redone with chess pieces. Nothing posts without my approval.',
     next: 'Two older long videos have not had their animation redone yet, and the midday Shorts slot stays empty until a backlog is made for it.',
   },
   grandtour: {
     hard: 'The first budget assumed one euro was 90 rupees; the real rate was about 109, which alone understated the rupee total by about 20%. All 34 days were re-costed against checked prices.',
-    split: 'AI tools wrote the map and ran a web check of prices, routes and city photos. That check overruled the first optimistic numbers, so the app shows realistic costs and keeps the old figure as a best case.',
+    split: 'I built the map and ran a web check of prices, routes and city photos. That check overruled the first optimistic numbers, so the app shows realistic costs and keeps the old figure as a best case.',
     next: 'Prices were checked against current fares as a stand-in for the travel season, so they are estimates, not quotes.',
   },
   peda: {
     hard: 'The allergen line goes on cards handed to strangers, so every ingredient had to be confirmed. Cashew was first left out, then confirmed from our own poster, and the line now names each tree nut.',
-    split: 'AI tools built the site and a print kit of tent card, stickers and flyers from one config. We chose to keep order cut-offs and payment details off the site and handle them in chat.',
+    split: 'I built the site and a print kit of tent card, stickers and flyers from one config. We chose to keep order cut-offs and payment details off the site and handle them in chat.',
     next: 'There are no product photos yet and no bulk price on the site. The QR code points to the site, so prices can change without reprinting.',
   },
 };
